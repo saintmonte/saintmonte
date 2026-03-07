@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Saint-Monté · Your Property Advisor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --cream:#FDFAF4;--warm:#F7F0E3;--sand:#EDE4D3;
+      --navy:#1B2A4A;--gold:#B8975A;--sage:#7A9E87;
+      --muted:#7A7268;--border:rgba(27,42,74,0.1);
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--cream);color:var(--navy);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.4rem 3.5rem;display:flex;justify-content:space-between;align-items:center;background:rgba(253,250,244,0);transition:background 0.5s,border-color 0.5s;border-bottom:1px solid transparent}
+    nav.scrolled{background:rgba(253,250,244,0.97);border-bottom-color:var(--border);backdrop-filter:blur(16px)}
+    .nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:400;letter-spacing:0.28em;text-transform:uppercase;color:var(--navy);text-decoration:none}
+    .nav-cta{background:var(--navy);color:#fff;text-decoration:none;padding:0.6rem 1.4rem;border-radius:0.4rem;font-size:0.65rem;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;transition:background 0.3s,transform 0.2s}
+    .nav-cta:hover{background:var(--gold);transform:translateY(-1px)}
+
+    /* HERO */
+    .hero{min-height:100vh;display:flex;align-items:center;padding:8rem 3.5rem 5rem;position:relative;overflow:hidden}
+    .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 40%,rgba(184,151,90,0.07) 0%,transparent 60%),radial-gradient(ellipse 60% 80% at 20% 70%,rgba(27,42,74,0.04) 0%,transparent 60%)}
+    .hero-grain{position:absolute;inset:0;opacity:0.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");background-size:200px;pointer-events:none}
+    .hero-line{position:absolute;right:12%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(184,151,90,0.2) 30%,rgba(184,151,90,0.2) 70%,transparent)}
+    .hero-content{position:relative;max-width:700px}
+    .hero-eyebrow{font-size:0.6rem;letter-spacing:0.45em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.8rem;opacity:0;animation:riseIn 0.9s ease 0.2s forwards}
+    .eyebrow-line{width:32px;height:1px;background:var(--gold);display:inline-block;flex-shrink:0}
+    .hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(3.2rem,7vw,6rem);font-weight:300;line-height:1.05;color:var(--navy);margin-bottom:1.8rem;opacity:0;animation:riseIn 1s ease 0.4s forwards}
+    .hero-title em{font-style:italic;color:var(--gold)}
+    .hero-title .line-indent{padding-left:3rem;display:block}
+    .hero-body{font-size:1rem;color:var(--muted);line-height:1.85;max-width:480px;margin-bottom:3rem;opacity:0;animation:riseIn 0.9s ease 0.65s forwards}
+    .hero-actions{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;opacity:0;animation:riseIn 0.9s ease 0.85s forwards}
+    .btn-primary{background:var(--navy);color:#fff;text-decoration:none;padding:1rem 2.4rem;border-radius:0.5rem;font-size:0.7rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;transition:background 0.3s,transform 0.25s,box-shadow 0.3s;box-shadow:0 8px 30px rgba(27,42,74,0.18)}
+    .btn-primary:hover{background:var(--gold);transform:translateY(-2px);box-shadow:0 12px 40px rgba(184,151,90,0.3)}
+    .btn-ghost{color:var(--navy);text-decoration:none;font-size:0.7rem;font-weight:400;letter-spacing:0.15em;text-transform:uppercase;display:flex;align-items:center;gap:0.5rem;border-bottom:1px solid var(--border);padding-bottom:0.15rem;transition:border-color 0.3s,color 0.3s}
+    .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+    .hero-scroll{position:absolute;bottom:2.5rem;left:3.5rem;display:flex;align-items:center;gap:0.7rem;font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--muted);opacity:0;animation:riseIn 0.8s ease 1.2s forwards}
+    .scroll-line{width:40px;height:1px;background:var(--muted);animation:scrollPulse 2.5s ease-in-out infinite}
+    @keyframes scrollPulse{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(0.5);opacity:0.4}}
+
+    /* PROOF STRIP */
+    .proof-strip{padding:1.8rem 3.5rem;background:var(--navy);display:flex;align-items:center;justify-content:center;gap:3rem;flex-wrap:wrap}
+    .proof-item{display:flex;align-items:center;gap:0.7rem}
+    .proof-num{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:#fff}
+    .proof-label{font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.45);line-height:1.4}
+    .proof-divider{width:1px;height:32px;background:rgba(255,255,255,0.12)}
+
+    /* SECTIONS */
+    .section{padding:7rem 3.5rem}
+    .section-inner{max-width:1100px;margin:0 auto}
+    .section-eyebrow{font-size:0.6rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:1rem;display:flex;align-items:center;gap:0.7rem}
+    .section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:300;line-height:1.15;color:var(--navy);margin-bottom:1rem}
+    .section-title em{font-style:italic;color:var(--gold)}
+    .section-sub{font-size:0.85rem;color:var(--muted);line-height:1.8;max-width:500px;margin-bottom:4rem}
+
+    /* PILLARS */
+    .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+    .pillar{background:#fff;border:1px solid var(--border);border-radius:1.2rem;padding:2rem 1.8rem;transition:transform 0.3s,box-shadow 0.3s;position:relative;overflow:hidden}
+    .pillar::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),transparent);opacity:0;transition:opacity 0.3s}
+    .pillar:hover{transform:translateY(-4px);box-shadow:0 16px 50px rgba(27,42,74,0.09)}
+    .pillar:hover::before{opacity:1}
+    .pillar-num{font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:300;color:var(--sand);line-height:1;margin-bottom:1rem}
+    .pillar-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;color:var(--navy);margin-bottom:0.7rem}
+    .pillar-body{font-size:0.78rem;color:var(--muted);line-height:1.75}
+
+    /* DIFFERENCE */
+    .difference{padding:7rem 3.5rem;background:var(--navy)}
+    .difference-inner{max-width:1100px;margin:0 auto}
+    .difference-header{margin-bottom:4rem}
+    .difference-eyebrow{font-size:0.6rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:1rem}
+    .difference-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;line-height:1.15;color:#fff}
+    .difference-title em{font-style:italic;color:var(--gold)}
+    .compare-table{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,0.08);border-radius:1rem;overflow:hidden}
+    .compare-col{background:rgba(255,255,255,0.04)}
+    .compare-col.highlight{background:rgba(184,151,90,0.1)}
+    .compare-header{padding:1.4rem 2rem;border-bottom:1px solid rgba(255,255,255,0.08)}
+    .compare-header-label{font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:0.4rem}
+    .compare-header-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:400;color:#fff}
+    .compare-col.highlight .compare-header-name{color:var(--gold)}
+    .compare-cell{padding:1.1rem 2rem;border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.78rem;line-height:1.6;display:flex;align-items:flex-start;gap:0.7rem}
+    .compare-cell .cell-icon{font-size:0.9rem;flex-shrink:0;margin-top:0.1rem}
+    .compare-cell.positive{color:rgba(255,255,255,0.9)}
+    .compare-cell.negative{color:rgba(255,255,255,0.3);text-decoration:line-through}
+
+    /* HOW */
+    .how{padding:7rem 3.5rem}
+    .how-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+    .how-steps{display:flex;flex-direction:column}
+    .how-step{display:flex;gap:1.5rem;padding:1.8rem 0;border-bottom:1px solid var(--border)}
+    .how-step:last-child{border-bottom:none}
+    .how-step-num{font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300;color:var(--sand);flex-shrink:0;line-height:1;width:36px}
+    .how-step-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:400;color:var(--navy);margin-bottom:0.4rem}
+    .how-step-body{font-size:0.78rem;color:var(--muted);line-height:1.7}
+    .how-visual{background:var(--navy);border-radius:1.4rem;padding:2.5rem;position:relative;overflow:hidden}
+    .how-visual-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(184,151,90,0.12),transparent 60%)}
+    .how-visual-inner{position:relative}
+    .mock-label{font-size:0.55rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:1.2rem}
+    .mock-name{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:300;color:#fff;margin-bottom:0.3rem;font-style:italic}
+    .mock-sub{font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:2rem}
+    .mock-scores{display:flex;gap:1rem;margin-bottom:2rem}
+    .mock-score{flex:1;background:rgba(255,255,255,0.06);border-radius:0.7rem;padding:1rem;text-align:center}
+    .mock-score-num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;line-height:1;margin-bottom:0.2rem}
+    .mock-score-label{font-size:0.5rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.35)}
+    .mock-insight{background:rgba(184,151,90,0.12);border:1px solid rgba(184,151,90,0.2);border-radius:0.6rem;padding:0.9rem 1rem;margin-bottom:1.2rem}
+    .mock-insight-label{font-size:0.5rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:0.4rem}
+    .mock-insight-text{font-size:0.72rem;color:rgba(255,255,255,0.8);line-height:1.6;font-style:italic}
+    .mock-flags{display:flex;flex-direction:column;gap:0.5rem}
+    .mock-flag{display:flex;align-items:flex-start;gap:0.6rem;font-size:0.7rem;color:rgba(255,255,255,0.7);line-height:1.5;padding:0.6rem 0.8rem;border-radius:0.5rem}
+    .mock-flag.red{background:rgba(192,97,74,0.15);border-left:2px solid rgba(192,97,74,0.5)}
+    .mock-flag.amber{background:rgba(184,151,90,0.1);border-left:2px solid rgba(184,151,90,0.4)}
+    .mock-flag.green{background:rgba(122,158,135,0.1);border-left:2px solid rgba(122,158,135,0.4)}
+
+    /* CTA */
+    .cta-section{padding:8rem 3.5rem;text-align:center;position:relative;overflow:hidden}
+    .cta-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(184,151,90,0.07),transparent)}
+    .cta-inner{position:relative;max-width:620px;margin:0 auto}
+    .cta-eyebrow{font-size:0.6rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:1.2rem;display:flex;align-items:center;justify-content:center;gap:0.7rem}
+    .cta-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:300;line-height:1.1;color:var(--navy);margin-bottom:1.2rem}
+    .cta-title em{font-style:italic;color:var(--gold)}
+    .cta-sub{font-size:0.88rem;color:var(--muted);line-height:1.8;margin-bottom:3rem}
+    .cta-btn{display:inline-flex;align-items:center;gap:0.8rem;background:var(--navy);color:#fff;text-decoration:none;padding:1.1rem 3rem;border-radius:0.5rem;font-size:0.72rem;font-weight:500;letter-spacing:0.22em;text-transform:uppercase;transition:background 0.3s,transform 0.25s,box-shadow 0.3s;box-shadow:0 10px 40px rgba(27,42,74,0.2)}
+    .cta-btn:hover{background:var(--gold);transform:translateY(-3px);box-shadow:0 16px 50px rgba(184,151,90,0.3)}
+    .cta-note{margin-top:1.5rem;font-size:0.65rem;color:var(--muted);letter-spacing:0.05em}
+
+    /* FOOTER */
+    footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    .footer-logo{font-family:'Cormorant Garamond',serif;font-size:0.95rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--navy)}
+    .footer-note{font-size:0.65rem;color:var(--muted);line-height:1.6}
+    .footer-tag{font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);font-weight:500}
+
+    /* REVEAL */
+    .reveal{opacity:0;transform:translateY(24px);transition:opacity 0.8s ease,transform 0.8s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    .reveal-delay-1{transition-delay:0.1s}
+    .reveal-delay-2{transition-delay:0.2s}
+    .reveal-delay-3{transition-delay:0.3s}
+    .reveal-delay-4{transition-delay:0.4s}
+
+    @keyframes riseIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+    @media(max-width:900px){
+      nav{padding:1.2rem 1.5rem}
+      .hero,.section,.difference,.how,.cta-section{padding-left:1.5rem;padding-right:1.5rem}
+      .proof-strip{padding:1.5rem;gap:1.5rem}
+      .proof-divider{display:none}
+      .pillars,.how-inner{grid-template-columns:1fr}
+      .compare-table{grid-template-columns:1fr}
+      .compare-col:first-child{display:none}
+      .hero-line{display:none}
+      footer{padding:2rem 1.5rem;flex-direction:column;align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">Saint-Monté</a>
+  <a href="translator.html" class="nav-cta">Enter →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-line"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="eyebrow-line"></span>Your Personal Property Advisor</div>
+    <h1 class="hero-title">
+      Before you sign —
+      <em class="line-indent">talk to me first.</em>
+    </h1>
+    <p class="hero-body">Every clause. Every condition. Every word the industry is hoping you skip past. Saint-Monté reads it for you, remembers it, and tells you exactly what to do next.</p>
+    <div class="hero-actions">
+      <a href="translator.html" class="btn-primary">Speak to Your Advisor →</a>
+      <a href="#how" class="btn-ghost">See how it works ↓</a>
+    </div>
+  </div>
+  <div class="hero-scroll"><span class="scroll-line"></span>Scroll</div>
+</section>
+
+<!-- PROOF -->
+<div class="proof-strip">
+  <div class="proof-item"><div class="proof-num">Free</div><div class="proof-label">No subscription.<br>No hidden fees.</div></div>
+  <div class="proof-divider"></div>
+  <div class="proof-item"><div class="proof-num">Personal</div><div class="proof-label">Knows your income,<br>your area, your history.</div></div>
+  <div class="proof-divider"></div>
+  <div class="proof-item"><div class="proof-num">Private</div><div class="proof-label">Your documents stay<br>between us.</div></div>
+  <div class="proof-divider"></div>
+  <div class="proof-item"><div class="proof-num">Always</div><div class="proof-label">Available before every<br>decision you make.</div></div>
+</div>
+
+<!-- WHAT I DO -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-eyebrow reveal"><span class="eyebrow-line"></span>What Saint-Monté Does</div>
+    <h2 class="section-title reveal reveal-delay-1">Not a tool.<br><em>A relationship.</em></h2>
+    <p class="section-sub reveal reveal-delay-2">Generic AI can read a document. Saint-Monté reads it knowing who you are, what you earn, where you want to live, and every document you have ever sent before.</p>
+    <div class="pillars">
+      <div class="pillar reveal reveal-delay-1">
+        <div class="pillar-num">01</div>
+        <div class="pillar-title">Document Intelligence</div>
+        <div class="pillar-body">Tenancy agreements, mortgage offers, leasehold terms, service charges. Send me any property document. I decode it, score the risk and fairness, flag every clause worth pushing back on, and write your negotiation email.</div>
+      </div>
+      <div class="pillar reveal reveal-delay-2">
+        <div class="pillar-num">02</div>
+        <div class="pillar-title">Document Memory</div>
+        <div class="pillar-body">I remember every document I have ever read for you. When you send a new tenancy, I compare it against your history. I will tell you if this landlord's terms are worse than the last one. No other AI does this.</div>
+      </div>
+      <div class="pillar reveal reveal-delay-3">
+        <div class="pillar-num">03</div>
+        <div class="pillar-title">Your Journey</div>
+        <div class="pillar-body">From your first rented flat to your first owned key — I track where you are in your property journey and tell you what to do at every stage. A map built around your situation, not a generic guide.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIFFERENCE -->
+<section class="difference">
+  <div class="difference-inner">
+    <div class="difference-header">
+      <div class="difference-eyebrow reveal">Why This Is Different</div>
+      <h2 class="difference-title reveal reveal-delay-1">What any AI can do.<br><em>What only I can do.</em></h2>
+    </div>
+    <div class="compare-table reveal reveal-delay-2">
+      <div class="compare-col">
+        <div class="compare-header"><div class="compare-header-label">Generic AI</div><div class="compare-header-name">ChatGPT, Gemini, etc.</div></div>
+        <div class="compare-cell negative"><span class="cell-icon">✕</span>Knows nothing about you</div>
+        <div class="compare-cell negative"><span class="cell-icon">✕</span>Forgets every document immediately</div>
+        <div class="compare-cell negative"><span class="cell-icon">✕</span>No awareness of your budget</div>
+        <div class="compare-cell negative"><span class="cell-icon">✕</span>Cannot compare against your history</div>
+        <div class="compare-cell negative"><span class="cell-icon">✕</span>Generic advice for everyone</div>
+        <div class="compare-cell negative"><span class="cell-icon">✕</span>You write your own negotiation email</div>
+        <div class="compare-cell negative"><span class="cell-icon">✕</span>No map of where you are going</div>
+      </div>
+      <div class="compare-col highlight">
+        <div class="compare-header"><div class="compare-header-label">Your Personal Advisor</div><div class="compare-header-name">Saint-Monté</div></div>
+        <div class="compare-cell positive"><span class="cell-icon">✓</span>Knows your income, area, situation</div>
+        <div class="compare-cell positive"><span class="cell-icon">✓</span>Remembers every document you send</div>
+        <div class="compare-cell positive"><span class="cell-icon">✓</span>Tells you if rent exceeds your budget</div>
+        <div class="compare-cell positive"><span class="cell-icon">✓</span>Compares new documents to old ones</div>
+        <div class="compare-cell positive"><span class="cell-icon">✓</span>Advice calibrated to your exact life</div>
+        <div class="compare-cell positive"><span class="cell-icon">✓</span>Writes the negotiation email for you</div>
+        <div class="compare-cell positive"><span class="cell-icon">✓</span>Tracks your entire property journey</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="how-inner">
+    <div>
+      <div class="section-eyebrow reveal"><span class="eyebrow-line"></span>How It Works</div>
+      <h2 class="section-title reveal reveal-delay-1">Four steps.<br><em>One advisor.</em></h2>
+      <div class="how-steps">
+        <div class="how-step reveal reveal-delay-1">
+          <div class="how-step-num">1</div>
+          <div><div class="how-step-title">Sign in with Google</div><div class="how-step-body">One tap. No password. No form. Your account keeps everything private and your history secure across every device.</div></div>
+        </div>
+        <div class="how-step reveal reveal-delay-2">
+          <div class="how-step-num">2</div>
+          <div><div class="how-step-title">Tell me about you</div><div class="how-step-body">Your income, your situation, your target area. Takes sixty seconds. This is what turns generic AI into personal advice.</div></div>
+        </div>
+        <div class="how-step reveal reveal-delay-3">
+          <div class="how-step-num">3</div>
+          <div><div class="how-step-title">Send me any document</div><div class="how-step-body">Paste or upload. I read every word, score the risk and fairness, flag what matters, and write your negotiation email.</div></div>
+        </div>
+        <div class="how-step reveal reveal-delay-4">
+          <div class="how-step-num">4</div>
+          <div><div class="how-step-title">I remember everything</div><div class="how-step-body">Every document lives in your history. Every new analysis is compared against the last. The longer you use Saint-Monté, the sharper the advice becomes.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="how-visual reveal reveal-delay-2">
+      <div class="how-visual-bg"></div>
+      <div class="how-visual-inner">
+        <div class="mock-label">Your latest briefing</div>
+        <div class="mock-name">Flat 4B, Northbrook Road</div>
+        <div class="mock-sub">Assured Shorthold Tenancy · Analysed today</div>
+        <div class="mock-scores">
+          <div class="mock-score"><div class="mock-score-num" style="color:#C0614A">74</div><div class="mock-score-label">Risk Score</div></div>
+          <div class="mock-score"><div class="mock-score-num" style="color:#9A7030">42</div><div class="mock-score-label">Fairness</div></div>
+        </div>
+        <div class="mock-insight">
+          <div class="mock-insight-label">🧠 From your history</div>
+          <div class="mock-insight-text">This deposit clause is stricter than the tenancy I reviewed for you in March. That landlord allowed 14 days for disputes. This one allows seven.</div>
+        </div>
+        <div class="mock-flags">
+          <div class="mock-flag red">✕ Rent is 51% of your monthly income — above the recommended 33%</div>
+          <div class="mock-flag amber">⚠ No-pet clause present — worth negotiating before you sign</div>
+          <div class="mock-flag green">✓ Deposit protected under a government-approved scheme</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-bg"></div>
+  <div class="cta-inner">
+    <div class="cta-eyebrow"><span class="eyebrow-line"></span>Begin Now</div>
+    <h2 class="cta-title">Your advisor<br>is <em>ready.</em></h2>
+    <p class="cta-sub">Sign in, tell me about yourself, and send me your first document. It takes three minutes. Everything after that will be sharper, clearer, and more personal than anything else available to you — for free.</p>
+    <a href="translator.html" class="cta-btn">Enter Saint-Monté →</a>
+    <p class="cta-note">Free · Private · No subscription required</p>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Saint-Monté</div>
+  <div class="footer-note">Your documents are never stored. Analysis is private to your account.<br>Saint-Monté provides clarity, not legal advice.</div>
+  <div class="footer-tag">Property Intelligence</div>
+</footer>
+
+<script>
+  const nav=document.getElementById('nav');
+  window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>60);},{passive:true});
+  const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}});},{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
