@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Saint-Monté · Your Property Advisor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --cream:#FDFAF4;--warm:#F7F0E3;--sand:#EDE4D3;
+      --navy:#1B2A4A;--gold:#B8975A;--sage:#7A9E87;--red:#C0614A;
+      --muted:#7A7268;--border:rgba(27,42,74,0.1);--shadow:0 8px 40px rgba(27,42,74,0.08);
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--cream);color:var(--navy);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh}
+
+    /* ── SIGN IN ── */
+    #signin-screen{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:100;flex-direction:column;gap:0}
+    .signin-inner{text-align:center;max-width:420px;padding:3rem 2rem}
+    .signin-logo{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;letter-spacing:0.3em;text-transform:uppercase;color:#fff;margin-bottom:0.5rem}
+    .signin-tagline{font-size:0.7rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:3rem;font-weight:500}
+    .signin-headline{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:#fff;line-height:1.25;margin-bottom:1rem}
+    .signin-headline em{font-style:italic;color:var(--gold)}
+    .signin-sub{font-size:0.8rem;color:rgba(255,255,255,0.5);line-height:1.7;margin-bottom:2.5rem}
+    .google-btn{display:flex;align-items:center;gap:0.8rem;background:#fff;color:var(--navy);border:none;padding:0.9rem 2rem;border-radius:0.6rem;font-family:'DM Sans',sans-serif;font-size:0.75rem;font-weight:500;letter-spacing:0.05em;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 20px rgba(0,0,0,0.2);width:100%;justify-content:center}
+    .google-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,0.3)}
+    .google-icon{width:20px;height:20px}
+    .signin-note{font-size:0.62rem;color:rgba(255,255,255,0.25);margin-top:1.5rem;line-height:1.6}
+
+    /* ── ONBOARDING ── */
+    #onboarding-screen{display:none;position:fixed;inset:0;background:var(--cream);z-index:90;overflow-y:auto}
+    .onboarding-inner{max-width:560px;margin:0 auto;padding:4rem 2rem}
+    .onboarding-step{display:none}.onboarding-step.active{display:block}
+    .ob-eyebrow{font-size:0.6rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:1rem}
+    .ob-title{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:300;line-height:1.15;color:var(--navy);margin-bottom:0.8rem}
+    .ob-title em{font-style:italic;color:var(--gold)}
+    .ob-sub{font-size:0.85rem;color:var(--muted);line-height:1.75;margin-bottom:2.5rem}
+    .ob-field{margin-bottom:1.4rem}
+    .ob-label{font-size:0.62rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--navy);font-weight:500;margin-bottom:0.6rem;display:block}
+    .ob-input{width:100%;background:#fff;border:1.5px solid var(--border);border-radius:0.6rem;padding:0.85rem 1rem;font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--navy);outline:none;transition:border-color 0.3s;caret-color:var(--gold)}
+    .ob-input:focus{border-color:var(--navy)}
+    .ob-select{width:100%;background:#fff;border:1.5px solid var(--border);border-radius:0.6rem;padding:0.85rem 1rem;font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--navy);outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231B2A4A' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center}
+    .ob-options{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem}
+    .ob-option{background:#fff;border:1.5px solid var(--border);border-radius:0.7rem;padding:1rem;cursor:pointer;transition:border-color 0.2s,background 0.2s;text-align:left}
+    .ob-option:hover{border-color:var(--gold)}
+    .ob-option.selected{border-color:var(--navy);background:rgba(27,42,74,0.04)}
+    .ob-option-title{font-size:0.8rem;font-weight:500;color:var(--navy);margin-bottom:0.2rem}
+    .ob-option-sub{font-size:0.68rem;color:var(--muted);line-height:1.4}
+    .ob-btn{background:var(--navy);color:#fff;border:none;padding:0.9rem 2.5rem;border-radius:0.5rem;font-family:'DM Sans',sans-serif;font-size:0.68rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:background 0.3s,transform 0.2s;margin-top:1.5rem;display:inline-flex;align-items:center;gap:0.6rem}
+    .ob-btn:hover{background:var(--gold);transform:translateY(-1px)}
+    .ob-progress{display:flex;gap:0.4rem;margin-bottom:3rem}
+    .ob-dot{width:24px;height:3px;border-radius:2px;background:var(--sand)}
+    .ob-dot.active{background:var(--navy)}
+    .ob-dot.done{background:var(--gold)}
+
+    /* ── APP NAV ── */
+    #app-nav{display:none;padding:0 3rem;background:rgba(253,250,244,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;align-items:stretch}
+    .nav-logo-wrap{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:400;letter-spacing:0.22em;text-transform:uppercase;color:var(--navy);padding:1.2rem 0;margin-right:2rem;text-decoration:none}
+    .nav-tabs{display:flex;flex:1;gap:0}
+    .nav-tab{padding:0 1.2rem;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:0.65rem;font-weight:400;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:color 0.2s,border-color 0.2s;display:flex;align-items:center;gap:0.5rem}
+    .nav-tab:hover{color:var(--navy)}
+    .nav-tab.active{color:var(--navy);border-bottom-color:var(--gold);font-weight:500}
+    .nav-tab .tab-count{background:var(--gold);color:#fff;font-size:0.5rem;padding:0.15rem 0.4rem;border-radius:2rem;font-weight:600}
+    .nav-user{display:flex;align-items:center;gap:0.8rem;padding:0.8rem 0}
+    .nav-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid var(--border)}
+    .nav-avatar-placeholder{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:500}
+    .nav-name{font-size:0.72rem;color:var(--navy);font-weight:400;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .signout-btn{font-size:0.6rem;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:0.35rem;padding:0.3rem 0.7rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:color 0.2s,border-color 0.2s}
+    .signout-btn:hover{color:var(--red);border-color:var(--red)}
+
+    /* ── VIEWS ── */
+    #app-content{display:none}
+    .view{display:none}.view.active{display:block}
+
+    /* ── ADVISOR VIEW ── */
+    .advisor-wrap{max-width:860px;margin:0 auto;padding:3rem 2rem 6rem}
+    .page-header{margin-bottom:2.5rem}
+    .page-eyebrow{font-size:0.6rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:0.7rem;display:flex;align-items:center;gap:0.6rem}
+    .eyebrow-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:pulse 2.5s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.6)}}
+    .page-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:300;line-height:1.15;color:var(--navy);margin-bottom:0.6rem}
+    .page-title em{font-style:italic;color:var(--gold)}
+    .page-sub{font-size:0.82rem;color:var(--muted);line-height:1.75;max-width:520px}
+
+    /* CONTEXT BANNER */
+    .context-banner{background:#fff;border:1px solid var(--border);border-radius:0.8rem;padding:1rem 1.4rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+    .context-item{display:flex;align-items:center;gap:0.4rem;font-size:0.7rem;color:var(--muted)}
+    .context-item strong{color:var(--navy);font-weight:500}
+    .context-dot{width:4px;height:4px;border-radius:50%;background:var(--border)}
+
+    /* MODE TOGGLE */
+    .mode-toggle{display:flex;background:#fff;border:1px solid var(--border);border-radius:0.5rem;padding:0.25rem;width:fit-content;margin-bottom:1.5rem}
+    .mode-btn{padding:0.45rem 1rem;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:0.62rem;font-weight:400;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-radius:0.35rem;transition:background 0.2s,color 0.2s;white-space:nowrap}
+    .mode-btn.active{background:var(--navy);color:#fff;font-weight:500}
+
+    /* INPUT TABS */
+    .input-tabs{display:flex;background:#fff;border:1px solid var(--border);border-radius:0.5rem;padding:0.25rem;width:fit-content;margin-bottom:1rem}
+    .tab-btn{padding:0.4rem 0.9rem;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:0.62rem;font-weight:400;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-radius:0.35rem;transition:background 0.2s,color 0.2s}
+    .tab-btn.active{background:var(--navy);color:#fff;font-weight:500}
+
+    /* INPUT CARD */
+    .input-card{background:#fff;border:1px solid var(--border);border-radius:1.2rem;padding:1.8rem;box-shadow:var(--shadow);margin-bottom:1.5rem}
+    .compare-input-card{background:#fff;border:1px solid var(--border);border-radius:1.2rem;padding:1.5rem;box-shadow:var(--shadow)}
+    .input-label{font-size:0.62rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--navy);font-weight:500;margin-bottom:0.75rem;display:block}
+    .doc-textarea{width:100%;min-height:170px;background:var(--warm);border:1.5px solid var(--border);border-radius:0.7rem;padding:1rem 1.1rem;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:300;color:var(--navy);line-height:1.7;resize:vertical;outline:none;transition:border-color 0.3s;caret-color:var(--gold)}
+    .doc-textarea::placeholder{color:#b5afa5}
+    .doc-textarea:focus{border-color:var(--navy);background:#fff}
+    .upload-zone{display:none;border:2px dashed var(--border);border-radius:0.8rem;padding:2rem;text-align:center;cursor:pointer;transition:border-color 0.3s,background 0.3s;background:var(--warm)}
+    .upload-zone.active{display:block}
+    .upload-zone:hover{border-color:var(--gold);background:rgba(184,151,90,0.04)}
+    .upload-icon{font-size:1.8rem;margin-bottom:0.6rem}
+    .upload-title{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--navy);margin-bottom:0.3rem}
+    .upload-sub{font-size:0.66rem;color:var(--muted);margin-bottom:0.9rem}
+    .upload-btn-label{display:inline-block;background:var(--navy);color:#fff;padding:0.5rem 1.2rem;border-radius:0.4rem;font-size:0.6rem;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:background 0.3s}
+    .upload-btn-label:hover{background:var(--gold)}
+    .file-loaded{display:none;align-items:center;gap:1rem;padding:0.85rem 1rem;background:rgba(122,158,135,0.08);border:1px solid rgba(122,158,135,0.2);border-radius:0.7rem}
+    .file-loaded.visible{display:flex}
+    .file-info{flex:1}.file-name{font-size:0.78rem;font-weight:500;color:var(--navy);margin-bottom:0.1rem}.file-size{font-size:0.62rem;color:var(--muted)}
+    .file-remove{background:transparent;border:1px solid var(--border);border-radius:0.35rem;padding:0.3rem 0.7rem;font-size:0.6rem;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:color 0.2s,border-color 0.2s}
+    .file-remove:hover{color:var(--red);border-color:var(--red)}
+    .input-footer{margin-top:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+    .char-count{font-size:0.62rem;color:#c0b8ad}
+    .translate-btn{background:var(--navy);color:#fff;border:none;padding:0.85rem 2rem;border-radius:0.5rem;font-family:'DM Sans',sans-serif;font-size:0.65rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:background 0.3s,transform 0.2s;display:flex;align-items:center;gap:0.6rem}
+    .translate-btn:hover{background:var(--gold);transform:translateY(-1px)}
+    .translate-btn:disabled{background:#c0b8ad;cursor:not-allowed;transform:none}
+    .compare-translate-btn{background:var(--navy);color:#fff;border:none;padding:0.85rem 2rem;border-radius:0.5rem;font-family:'DM Sans',sans-serif;font-size:0.65rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:background 0.3s,transform 0.2s;display:flex;align-items:center;gap:0.6rem;margin:1.5rem auto 0}
+    .compare-translate-btn:hover{background:var(--gold);transform:translateY(-1px)}
+    .compare-translate-btn:disabled{background:#c0b8ad;cursor:not-allowed;transform:none}
+    .btn-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* EXAMPLES */
+    .examples{margin-bottom:1.5rem}
+    .examples-label{font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--muted);margin-bottom:0.7rem;display:block}
+    .pills{display:flex;flex-wrap:wrap;gap:0.5rem}
+    .pill{background:#fff;border:1px solid var(--border);border-radius:2rem;padding:0.4rem 0.9rem;font-size:0.66rem;color:var(--navy);cursor:pointer;transition:background 0.2s,border-color 0.2s,transform 0.2s}
+    .pill:hover{background:var(--warm);border-color:var(--gold);transform:translateY(-1px)}
+
+    /* LOADING */
+    .loading-state{display:none;background:#fff;border:1px solid var(--border);border-radius:1.2rem;padding:3rem 2rem;text-align:center;box-shadow:var(--shadow);margin-bottom:1.5rem}
+    .loading-state.visible{display:block}
+    .loading-icon{font-size:2rem;margin-bottom:1rem;animation:float 2s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .loading-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;color:var(--navy);margin-bottom:0.5rem;font-style:italic}
+    .loading-sub{font-size:0.72rem;color:var(--muted)}
+    .loading-bar{width:120px;height:2px;background:var(--sand);border-radius:2px;margin:1.5rem auto 0;overflow:hidden}
+    .loading-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--sage));animation:loadBar 1.8s ease-in-out infinite;border-radius:2px}
+    @keyframes loadBar{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+
+    /* MEMORY INSIGHT */
+    .memory-insight{background:rgba(27,42,74,0.04);border:1px solid rgba(27,42,74,0.1);border-radius:0.8rem;padding:1rem 1.4rem;margin-bottom:1.5rem;display:none}
+    .memory-insight.visible{display:block}
+    .memory-insight-label{font-size:0.58rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--navy);font-weight:500;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.5rem}
+    .memory-insight-text{font-size:0.78rem;color:var(--navy);line-height:1.65;font-style:italic}
+
+    /* SCORES */
+    .scores-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+    .score-banner{display:none;border-radius:1.2rem;padding:1.4rem 1.8rem;border:1px solid var(--border);box-shadow:var(--shadow);animation:fadeUp 0.6s ease forwards;align-items:center;gap:1.4rem}
+    .score-banner.visible{display:flex}
+    .score-circle{width:76px;height:76px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;border:3px solid currentColor}
+    .score-num{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:300;line-height:1}
+    .score-label{font-size:0.48rem;letter-spacing:0.15em;text-transform:uppercase;margin-top:0.2rem;opacity:0.7}
+    .score-info{flex:1}
+    .score-verdict{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:400;margin-bottom:0.3rem}
+    .score-desc{font-size:0.72rem;line-height:1.6;color:var(--muted)}
+    .risk-low{background:rgba(122,158,135,0.07);color:#4A8A6A}
+    .risk-medium{background:rgba(184,151,90,0.07);color:#9A7030}
+    .risk-high{background:rgba(192,97,74,0.08);color:#A04030}
+    .fair-high{background:rgba(122,158,135,0.07);color:#4A8A6A}
+    .fair-medium{background:rgba(184,151,90,0.07);color:#9A7030}
+    .fair-low{background:rgba(192,97,74,0.08);color:#A04030}
+
+    /* RESULT */
+    .result-card{display:none;background:#fff;border:1px solid var(--border);border-radius:1.2rem;overflow:hidden;box-shadow:var(--shadow);margin-bottom:1.5rem}
+    .result-card.visible{display:block}
+    .result-header{padding:1.3rem 2rem;background:var(--warm);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem}
+    .result-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:400;color:var(--navy)}
+    .result-actions{display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap}
+    .result-badge{font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;background:var(--sage);color:#fff;padding:0.3rem 0.8rem;border-radius:2rem;font-weight:500}
+    .export-btn{background:var(--navy);color:#fff;border:none;padding:0.42rem 0.9rem;border-radius:0.4rem;font-family:'DM Sans',sans-serif;font-size:0.58rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:background 0.3s}
+    .export-btn:hover{background:var(--gold)}
+    .result-body{padding:2rem}
+    .section-block{margin-bottom:1.8rem;padding-bottom:1.8rem;border-bottom:1px solid var(--border)}
+    .section-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+    .section-heading{font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:0.6rem}
+    .section-text{font-size:0.82rem;line-height:1.8;color:var(--navy)}
+    .flag-item{display:flex;align-items:flex-start;gap:0.8rem;margin-bottom:0.7rem;padding:0.75rem 1rem;border-radius:0.6rem;font-size:0.76rem;line-height:1.6}
+    .flag-item:last-child{margin-bottom:0}
+    .flag-green{background:rgba(122,158,135,0.08);border-left:3px solid var(--sage)}
+    .flag-amber{background:rgba(184,151,90,0.08);border-left:3px solid var(--gold)}
+    .flag-red{background:rgba(192,97,74,0.08);border-left:3px solid var(--red)}
+    .flag-icon{font-size:0.9rem;flex-shrink:0;margin-top:0.05rem}
+    .flag-text{color:var(--navy)}
+    .negotiation-block{background:rgba(27,42,74,0.03);border:1px solid rgba(27,42,74,0.08);border-radius:0.7rem;padding:0.8rem 1rem;margin-top:0.6rem}
+    .negotiation-label{font-size:0.56rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--navy);font-weight:500;margin-bottom:0.4rem}
+    .negotiation-text{font-size:0.74rem;color:var(--navy);line-height:1.65;font-style:italic}
+    .result-footer{padding:1.2rem 2rem;background:var(--warm);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    .result-note{font-size:0.6rem;color:var(--muted);font-style:italic}
+    .reset-btn{background:transparent;border:1px solid var(--border);border-radius:0.4rem;padding:0.5rem 1rem;font-family:'DM Sans',sans-serif;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:border-color 0.25s,color 0.25s}
+    .reset-btn:hover{border-color:var(--navy);color:var(--navy)}
+
+    /* EMAIL */
+    .email-card{display:none;background:#fff;border:1px solid var(--border);border-radius:1.2rem;overflow:hidden;box-shadow:var(--shadow);margin-bottom:1.5rem}
+    .email-card.visible{display:block}
+    .email-header{padding:1.2rem 2rem;background:var(--navy);display:flex;justify-content:space-between;align-items:center}
+    .email-title{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:400;color:#fff}
+    .email-subtitle{font-size:0.6rem;color:rgba(255,255,255,0.45);letter-spacing:0.1em}
+    .email-copy-btn{background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.2);padding:0.38rem 0.9rem;border-radius:0.4rem;font-family:'DM Sans',sans-serif;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:background 0.2s}
+    .email-copy-btn:hover{background:rgba(255,255,255,0.22)}
+    .email-body-wrap{padding:1.8rem 2rem}
+    .email-text{font-size:0.82rem;line-height:1.85;color:var(--navy);white-space:pre-wrap}
+    .email-footer-note{padding:1rem 2rem;background:var(--warm);border-top:1px solid var(--border);font-size:0.6rem;color:var(--muted);font-style:italic}
+
+    /* COMPARE */
+    #compare-mode{display:none}
+    .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+    .compare-label{font-size:0.62rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--navy);font-weight:500;margin-bottom:0.6rem;display:flex;align-items:center;gap:0.6rem}
+    .doc-badge{background:var(--navy);color:#fff;padding:0.2rem 0.6rem;border-radius:2rem;font-size:0.52rem}
+    .doc-badge.b{background:var(--gold)}
+    .compare-results{display:none}.compare-results.visible{display:block}
+    .compare-results-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-bottom:1.4rem}
+    .compare-result-card{background:#fff;border:1px solid var(--border);border-radius:1.2rem;overflow:hidden;box-shadow:var(--shadow)}
+    .compare-result-header{padding:1rem 1.4rem;background:var(--warm);border-bottom:1px solid var(--border)}
+    .compare-result-title{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:400;color:var(--navy)}
+    .compare-result-body{padding:1.4rem;font-size:0.78rem}
+    .verdict-card{background:var(--navy);color:#fff;border-radius:1.2rem;padding:2rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+    .verdict-label{font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:0.8rem}
+    .verdict-title{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:300;font-style:italic;margin-bottom:0.9rem}
+    .verdict-body{font-size:0.8rem;line-height:1.75;color:rgba(255,255,255,0.8)}
+    .compare-export-row{display:flex;justify-content:center;gap:1rem;margin-bottom:2rem}
+
+    /* FOLLOW-UP */
+    .followup-card{display:none;background:#fff;border:1px solid var(--border);border-radius:1.2rem;overflow:hidden;box-shadow:var(--shadow);margin-bottom:1.5rem}
+    .followup-card.visible{display:block}
+    .followup-header{padding:1.1rem 2rem;background:var(--warm);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.8rem}
+    .followup-icon{font-size:1rem}
+    .followup-title{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:400;color:var(--navy)}
+    .followup-sub{font-size:0.62rem;color:var(--muted);margin-left:auto}
+    .chat-messages{padding:1.4rem 2rem;display:flex;flex-direction:column;gap:0.9rem;max-height:360px;overflow-y:auto}
+    .chat-msg{display:flex;gap:0.8rem}
+    .chat-msg.user{flex-direction:row-reverse}
+    .chat-avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.58rem;font-weight:500;flex-shrink:0;margin-top:0.2rem}
+    .chat-avatar.bot{background:var(--navy);color:#fff}
+    .chat-avatar.user-av{background:var(--gold);color:#fff}
+    .chat-bubble{max-width:80%;padding:0.8rem 1rem;border-radius:0.8rem;font-size:0.76rem;line-height:1.7}
+    .chat-msg.bot .chat-bubble{background:var(--warm);border:1px solid var(--border);color:var(--navy);border-top-left-radius:0.2rem}
+    .chat-msg.user .chat-bubble{background:var(--navy);color:#fff;border-top-right-radius:0.2rem}
+    .chat-typing{display:flex;gap:4px;padding:0.8rem 1rem;background:var(--warm);border:1px solid var(--border);border-radius:0.8rem;border-top-left-radius:0.2rem;width:fit-content}
+    .typing-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:typingBounce 1.2s ease-in-out infinite}
+    .typing-dot:nth-child(2){animation-delay:0.2s}.typing-dot:nth-child(3){animation-delay:0.4s}
+    @keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-6px);opacity:1}}
+    .suggested-qs{padding:0 2rem 1rem;display:flex;flex-wrap:wrap;gap:0.5rem}
+    .suggested-q{background:var(--warm);border:1px solid var(--border);border-radius:2rem;padding:0.38rem 0.9rem;font-size:0.64rem;color:var(--navy);cursor:pointer;transition:background 0.2s,border-color 0.2s}
+    .suggested-q:hover{background:var(--sand);border-color:var(--gold)}
+    .followup-input-row{padding:0.9rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:0.7rem}
+    .followup-input{flex:1;background:var(--warm);border:1.5px solid var(--border);border-radius:0.5rem;padding:0.7rem 1rem;font-family:'DM Sans',sans-serif;font-size:0.78rem;font-weight:300;color:var(--navy);outline:none;transition:border-color 0.3s;caret-color:var(--gold)}
+    .followup-input::placeholder{color:#b5afa5}
+    .followup-input:focus{border-color:var(--navy);background:#fff}
+    .followup-send{background:var(--navy);color:#fff;border:none;width:36px;height:36px;border-radius:0.5rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:background 0.3s;flex-shrink:0}
+    .followup-send:hover{background:var(--gold)}
+    .followup-send:disabled{background:#c0b8ad;cursor:not-allowed}
+
+    /* ── HISTORY VIEW ── */
+    .history-wrap{max-width:860px;margin:0 auto;padding:3rem 2rem 6rem}
+    .history-empty{text-align:center;padding:4rem 2rem}
+    .history-empty-icon{font-size:3rem;margin-bottom:1rem;opacity:0.4}
+    .history-empty-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;color:var(--navy);margin-bottom:0.5rem}
+    .history-empty-sub{font-size:0.8rem;color:var(--muted);line-height:1.7}
+    .history-list{display:flex;flex-direction:column;gap:1rem}
+    .history-card{background:#fff;border:1px solid var(--border);border-radius:1rem;padding:1.4rem 1.6rem;box-shadow:var(--shadow);cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;display:flex;align-items:flex-start;gap:1.2rem}
+    .history-card:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(27,42,74,0.1)}
+    .history-scores{display:flex;flex-direction:column;gap:0.4rem;flex-shrink:0}
+    .mini-score{width:44px;height:44px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid currentColor;flex-shrink:0}
+    .mini-score-num{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:300;line-height:1}
+    .mini-score-label{font-size:0.38rem;letter-spacing:0.1em;text-transform:uppercase;opacity:0.7}
+    .history-info{flex:1}
+    .history-name{font-size:0.82rem;font-weight:500;color:var(--navy);margin-bottom:0.2rem}
+    .history-date{font-size:0.62rem;color:var(--muted);margin-bottom:0.5rem}
+    .history-summary{font-size:0.74rem;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .history-bottom{font-size:0.72rem;color:var(--navy);font-style:italic;margin-top:0.5rem;font-family:'Cormorant Garamond',serif}
+    .history-flags{display:flex;gap:0.4rem;margin-top:0.6rem;flex-wrap:wrap}
+    .hflag{font-size:0.58rem;padding:0.2rem 0.5rem;border-radius:2rem;font-weight:500}
+    .hflag-red{background:rgba(192,97,74,0.1);color:var(--red)}
+    .hflag-amber{background:rgba(184,151,90,0.1);color:#9A7030}
+    .hflag-green{background:rgba(122,158,135,0.1);color:#4A8A6A}
+
+    /* ── JOURNEY VIEW ── */
+    .journey-wrap{max-width:860px;margin:0 auto;padding:3rem 2rem 6rem}
+    .journey-stages{position:relative;margin-top:2rem}
+    .journey-stage{display:flex;gap:1.5rem;margin-bottom:2rem;position:relative}
+    .stage-spine{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:40px}
+    .stage-node{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;z-index:1}
+    .stage-node.done{background:var(--sage);color:#fff}
+    .stage-node.current{background:var(--navy);color:#fff;box-shadow:0 0 0 4px rgba(27,42,74,0.15)}
+    .stage-node.upcoming{background:#fff;border:2px solid var(--border);color:var(--muted)}
+    .stage-line{width:2px;flex:1;background:var(--border);margin-top:4px}
+    .stage-line.done{background:var(--sage)}
+    .stage-content{flex:1;padding-bottom:2rem}
+    .stage-label{font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--muted);margin-bottom:0.3rem}
+    .stage-label.current{color:var(--gold)}
+    .stage-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;color:var(--navy);margin-bottom:0.4rem}
+    .stage-desc{font-size:0.78rem;color:var(--muted);line-height:1.65;margin-bottom:0.8rem}
+    .stage-actions{display:flex;flex-direction:column;gap:0.5rem}
+    .stage-action{background:#fff;border:1px solid var(--border);border-radius:0.6rem;padding:0.7rem 1rem;font-size:0.75rem;color:var(--navy);display:flex;align-items:center;gap:0.7rem}
+    .stage-action.done-action{color:var(--sage);text-decoration:line-through;opacity:0.6}
+    .stage-action-icon{font-size:0.9rem;flex-shrink:0}
+    .next-step-card{background:var(--navy);border-radius:1.2rem;padding:2rem;margin-bottom:2rem;color:#fff}
+    .next-step-label{font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem}
+    .next-step-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;font-style:italic;margin-bottom:0.8rem}
+    .next-step-body{font-size:0.8rem;line-height:1.75;color:rgba(255,255,255,0.8)}
+    .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+    .stat-card{background:#fff;border:1px solid var(--border);border-radius:0.8rem;padding:1.2rem;text-align:center;box-shadow:var(--shadow)}
+    .stat-num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--navy);line-height:1}
+    .stat-label{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-top:0.3rem}
+
+    /* ERROR */
+    .error-card{display:none;background:rgba(192,97,74,0.05);border:1px solid rgba(192,97,74,0.2);border-radius:0.8rem;padding:1rem 1.3rem;margin-top:1rem;font-size:0.76rem;color:var(--red);line-height:1.65}
+    .error-card.visible{display:block}
+
+    /* DISCLAIMER */
+    .disclaimer{margin-top:2rem;padding:1rem 1.3rem;background:var(--warm);border-radius:0.8rem;border:1px solid var(--border);font-size:0.63rem;color:var(--muted);line-height:1.7}
+    .disclaimer strong{color:var(--navy);font-weight:500}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+    @media(max-width:768px){
+      #app-nav{padding:0 1.2rem}.advisor-wrap,.history-wrap,.journey-wrap{padding:2rem 1.2rem 5rem}
+      .compare-grid,.compare-results-grid,.scores-row,.stat-grid{grid-template-columns:1fr}
+      .input-footer{flex-direction:column;align-items:stretch}.translate-btn{justify-content:center}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SIGN IN SCREEN ── -->
+<div id="signin-screen">
+  <div class="signin-inner">
+    <div class="signin-logo">Saint-Monté</div>
+    <div class="signin-tagline">Your Property Advisor</div>
+    <h2 class="signin-headline">Before you sign<br><em>talk to me first.</em></h2>
+    <p class="signin-sub">I read every clause, flag every risk, remember every document you have ever sent me, and tell you exactly what to do next. No other AI knows you like I do.</p>
+    <button class="google-btn" onclick="signInWithGoogle()">
+      <svg class="google-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+    <p class="signin-note">Your documents are never stored or shared. Everything stays between us.</p>
+  </div>
+</div>
+
+<!-- ── ONBOARDING ── -->
+<div id="onboarding-screen">
+  <div class="onboarding-inner">
+    <div class="ob-progress">
+      <div class="ob-dot active" id="ob-dot-0"></div>
+      <div class="ob-dot" id="ob-dot-1"></div>
+      <div class="ob-dot" id="ob-dot-2"></div>
+    </div>
+
+    <!-- Step 0: Name -->
+    <div class="onboarding-step active" id="ob-step-0">
+      <div class="ob-eyebrow">Welcome to Saint-Monté</div>
+      <h2 class="ob-title">Let us begin<br><em>properly.</em></h2>
+      <p class="ob-sub">I need to know a few things about you. The more I know, the more personal my advice becomes. No generic AI does this.</p>
+      <div class="ob-field">
+        <label class="ob-label">What should I call you?</label>
+        <input type="text" class="ob-input" id="ob-name" placeholder="Your first name" autocomplete="off"/>
+      </div>
+      <div class="ob-field">
+        <label class="ob-label">Monthly take-home income (after tax)</label>
+        <input type="text" class="ob-input" id="ob-income" placeholder="e.g. £2,400" autocomplete="off"/>
+      </div>
+      <button class="ob-btn" onclick="obNext(0)">Continue &#8594;</button>
+    </div>
+
+    <!-- Step 1: Situation -->
+    <div class="onboarding-step" id="ob-step-1">
+      <div class="ob-eyebrow">Your Situation</div>
+      <h2 class="ob-title">Where are you<br><em>right now?</em></h2>
+      <p class="ob-sub">This shapes everything I tell you. Every risk score, every flag, every piece of advice will be calibrated to where you actually are.</p>
+      <div class="ob-options">
+        <div class="ob-option" onclick="selectOption('situation','renting')" data-group="situation" data-value="renting">
+          <div class="ob-option-title">Currently renting</div>
+          <div class="ob-option-sub">I have a tenancy and I am navigating the rental market</div>
+        </div>
+        <div class="ob-option" onclick="selectOption('situation','saving')" data-group="situation" data-value="saving">
+          <div class="ob-option-title">Living at home, saving</div>
+          <div class="ob-option-sub">Building a deposit, not yet renting independently</div>
+        </div>
+        <div class="ob-option" onclick="selectOption('situation','buying')" data-group="situation" data-value="buying">
+          <div class="ob-option-title">Ready to buy</div>
+          <div class="ob-option-sub">I have a deposit and I am looking at mortgages</div>
+        </div>
+        <div class="ob-option" onclick="selectOption('situation','owner')" data-group="situation" data-value="owner">
+          <div class="ob-option-title">Already own</div>
+          <div class="ob-option-sub">Property owner managing leases or refinancing</div>
+        </div>
+      </div>
+      <button class="ob-btn" onclick="obNext(1)">Continue &#8594;</button>
+    </div>
+
+    <!-- Step 2: Area + Deposit -->
+    <div class="onboarding-step" id="ob-step-2">
+      <div class="ob-eyebrow">The Numbers</div>
+      <h2 class="ob-title">One last thing<br><em>I promise.</em></h2>
+      <p class="ob-sub">Your target area and savings tell me how realistic each document is for your actual life — not just in theory.</p>
+      <div class="ob-field">
+        <label class="ob-label">Target area or borough</label>
+        <input type="text" class="ob-input" id="ob-area" placeholder="e.g. South London, Hackney, Manchester" autocomplete="off"/>
+      </div>
+      <div class="ob-field">
+        <label class="ob-label">Deposit saved so far</label>
+        <input type="text" class="ob-input" id="ob-deposit" placeholder="e.g. £8,000 or Not yet saving" autocomplete="off"/>
+      </div>
+      <button class="ob-btn" onclick="obFinish()">
+        <span id="ob-finish-text">Enter Saint-Monté &#8594;</span>
+        <span class="btn-spinner" id="ob-spinner" style="display:none"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP NAV ── -->
+<nav id="app-nav">
+  <span class="nav-logo-wrap">Saint-Monté</span>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('advisor')" id="tab-advisor">My Advisor</button>
+    <button class="nav-tab" onclick="showView('history')" id="tab-history">My Documents <span class="tab-count" id="doc-count">0</span></button>
+    <button class="nav-tab" onclick="showView('journey')" id="tab-journey">My Journey</button>
+  </div>
+  <div class="nav-user">
+    <img class="nav-avatar" id="nav-avatar" src="" alt="" style="display:none"/>
+    <div class="nav-avatar-placeholder" id="nav-initials">?</div>
+    <span class="nav-name" id="nav-name">—</span>
+    <button class="signout-btn" onclick="signOut()">Sign out</button>
+  </div>
+</nav>
+
+<!-- ── APP CONTENT ── -->
+<div id="app-content">
+
+  <!-- ADVISOR VIEW -->
+  <div class="view active" id="view-advisor">
+    <div class="advisor-wrap">
+      <div class="page-header">
+        <div class="page-eyebrow"><span class="eyebrow-dot"></span>Your Personal Property Advisor</div>
+        <h1 class="page-title" id="advisor-title">Good to see you.<br><em>What shall we look at?</em></h1>
+        <p class="page-sub" id="advisor-sub">Send me any document. I will read it against your profile, your budget, and everything I already know about you.</p>
+      </div>
+
+      <!-- CONTEXT BANNER -->
+      <div class="context-banner" id="context-banner" style="display:none">
+        <div class="context-item">👤 <strong id="ctx-name">—</strong></div>
+        <div class="context-dot"></div>
+        <div class="context-item">💷 <strong id="ctx-income">—</strong>/mo</div>
+        <div class="context-dot"></div>
+        <div class="context-item">📍 <strong id="ctx-area">—</strong></div>
+        <div class="context-dot"></div>
+        <div class="context-item">📂 <strong id="ctx-docs">0</strong> documents in memory</div>
+      </div>
+
+      <div class="mode-toggle">
+        <button class="mode-btn active" onclick="setMode('single')">One Document</button>
+        <button class="mode-btn" onclick="setMode('compare')">Help Me Choose</button>
+      </div>
+
+      <!-- SINGLE MODE -->
+      <div id="single-mode">
+        <div class="input-tabs">
+          <button class="tab-btn active" onclick="switchTab('paste','single')">Paste Text</button>
+          <button class="tab-btn" onclick="switchTab('upload','single')">Upload File</button>
+        </div>
+        <div class="examples" id="examples-row">
+          <span class="examples-label">Try an example document</span>
+          <div class="pills">
+            <div class="pill" onclick="loadExample('tenancy')">Tenancy Agreement</div>
+            <div class="pill" onclick="loadExample('mortgage')">Mortgage Offer</div>
+            <div class="pill" onclick="loadExample('leasehold')">Leasehold Terms</div>
+            <div class="pill" onclick="loadExample('service')">Service Charge Notice</div>
+          </div>
+        </div>
+        <div class="input-card">
+          <label class="input-label">Share your document with me</label>
+          <textarea id="doc-input" class="doc-textarea" placeholder="Paste your tenancy agreement, mortgage offer, or any property document here. I will read every word so you do not have to." oninput="updateCount('single')"></textarea>
+          <label class="upload-zone" id="upload-zone" for="file-input" ondragover="handleDragOver(event,'single')" ondragleave="handleDragLeave(event,'single')" ondrop="handleDrop(event,'single')">
+            <div class="upload-icon">📁</div>
+            <div class="upload-title">Drop your file here</div>
+            <div class="upload-sub">PDF and Word documents supported</div>
+            <span class="upload-btn-label">Browse Files</span>
+            <input type="file" id="file-input" accept=".pdf,.docx,.doc" onchange="handleFileSelect(event,'single')"/>
+          </label>
+          <div class="file-loaded" id="file-loaded">
+            <span id="file-icon">📄</span>
+            <div class="file-info"><div class="file-name" id="file-name"></div><div class="file-size" id="file-size"></div></div>
+            <button class="file-remove" onclick="removeFile('single')">Remove</button>
+          </div>
+          <div class="input-footer">
+            <span class="char-count" id="char-count">0 characters</span>
+            <button class="translate-btn" id="translate-btn" onclick="handleTranslate()">
+              <span class="btn-spinner" id="btn-spinner"></span>
+              <span id="btn-text">Brief Me</span>
+            </button>
+          </div>
+          <div class="error-card" id="error-card"></div>
+        </div>
+
+        <div class="loading-state" id="loading-state">
+          <div class="loading-icon">📋</div>
+          <div class="loading-title" id="loading-title">I am reading your document...</div>
+          <div class="loading-sub">Every clause. Every condition. Every word they are hoping you skip past.</div>
+          <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+        </div>
+
+        <!-- MEMORY INSIGHT -->
+        <div class="memory-insight" id="memory-insight">
+          <div class="memory-insight-label">🧠 From your history</div>
+          <div class="memory-insight-text" id="memory-insight-text"></div>
+        </div>
+
+        <div class="scores-row">
+          <div class="score-banner" id="risk-banner">
+            <div class="score-circle" id="risk-circle"><span class="score-num" id="risk-num">0</span><span class="score-label">Risk</span></div>
+            <div class="score-info"><div class="score-verdict" id="risk-verdict"></div><div class="score-desc" id="risk-desc"></div></div>
+          </div>
+          <div class="score-banner" id="fair-banner">
+            <div class="score-circle" id="fair-circle"><span class="score-num" id="fair-num">0</span><span class="score-label">Fairness</span></div>
+            <div class="score-info"><div class="score-verdict" id="fair-verdict"></div><div class="score-desc" id="fair-desc"></div></div>
+          </div>
+        </div>
+
+        <div class="result-card" id="result-card">
+          <div class="result-header">
+            <div class="result-title">Here is what you need to know</div>
+            <div class="result-actions">
+              <button class="export-btn" onclick="exportPDF()">&#8595; Export PDF</button>
+              <div class="result-badge">Briefed</div>
+            </div>
+          </div>
+          <div class="result-body" id="result-body"></div>
+          <div class="result-footer">
+            <span class="result-note">I give you clarity, not legal advice. For anything binding, take this briefing to a solicitor.</span>
+            <button class="reset-btn" onclick="resetAll()">Send me another</button>
+          </div>
+        </div>
+
+        <div class="email-card" id="email-card">
+          <div class="email-header">
+            <div><div class="email-title">I have written your negotiation email</div><div class="email-subtitle">Review it. Add your name. Send it.</div></div>
+            <button class="email-copy-btn" onclick="copyEmail()">Copy Email</button>
+          </div>
+          <div class="email-body-wrap" id="email-body"></div>
+          <div class="email-footer-note">Add your name and the landlord or agent's name. This letter is yours.</div>
+        </div>
+
+        <div class="followup-card" id="followup-card">
+          <div class="followup-header">
+            <span class="followup-icon">💬</span>
+            <div class="followup-title">Ask me anything about this document</div>
+            <span class="followup-sub">I have read every word of it</span>
+          </div>
+          <div class="suggested-qs" id="suggested-qs"></div>
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="followup-input-row">
+            <input type="text" class="followup-input" id="followup-input" placeholder="Can I keep a pet? What happens if I leave early? Is this normal?" onkeypress="handleFollowupKey(event)"/>
+            <button class="followup-send" id="followup-send" onclick="sendFollowup()">&#8593;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPARE MODE -->
+      <div id="compare-mode" style="display:none">
+        <div class="compare-grid">
+          <div>
+            <div class="compare-label"><span class="doc-badge">Doc A</span> First Document</div>
+            <div class="compare-input-card">
+              <div class="input-tabs"><button class="tab-btn active" onclick="switchTab('paste','a')">Paste</button><button class="tab-btn" onclick="switchTab('upload','a')">Upload</button></div>
+              <textarea id="doc-a" class="doc-textarea" placeholder="Paste or upload your first document..." oninput="updateCount('a')" style="min-height:150px"></textarea>
+              <label class="upload-zone" id="upload-zone-a" for="file-input-a">
+                <div class="upload-icon">📁</div><div class="upload-title">Drop file here</div><div class="upload-sub">PDF or Word</div>
+                <span class="upload-btn-label">Browse</span>
+                <input type="file" id="file-input-a" accept=".pdf,.docx,.doc" onchange="handleFileSelect(event,'a')"/>
+              </label>
+              <div class="file-loaded" id="file-loaded-a"><span id="file-icon-a">📄</span><div class="file-info"><div class="file-name" id="file-name-a"></div><div class="file-size" id="file-size-a"></div></div><button class="file-remove" onclick="removeFile('a')">Remove</button></div>
+              <div style="margin-top:0.8rem"><span class="char-count" id="char-count-a">0 characters</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="compare-label"><span class="doc-badge b">Doc B</span> Second Document</div>
+            <div class="compare-input-card">
+              <div class="input-tabs"><button class="tab-btn active" onclick="switchTab('paste','b')">Paste</button><button class="tab-btn" onclick="switchTab('upload','b')">Upload</button></div>
+              <textarea id="doc-b" class="doc-textarea" placeholder="Paste or upload your second document..." oninput="updateCount('b')" style="min-height:150px"></textarea>
+              <label class="upload-zone" id="upload-zone-b" for="file-input-b">
+                <div class="upload-icon">📁</div><div class="upload-title">Drop file here</div><div class="upload-sub">PDF or Word</div>
+                <span class="upload-btn-label">Browse</span>
+                <input type="file" id="file-input-b" accept=".pdf,.docx,.doc" onchange="handleFileSelect(event,'b')"/>
+              </label>
+              <div class="file-loaded" id="file-loaded-b"><span id="file-icon-b">📄</span><div class="file-info"><div class="file-name" id="file-name-b"></div><div class="file-size" id="file-size-b"></div></div><button class="file-remove" onclick="removeFile('b')">Remove</button></div>
+              <div style="margin-top:0.8rem"><span class="char-count" id="char-count-b">0 characters</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="error-card" id="compare-error-card"></div>
+        <button class="compare-translate-btn" id="compare-btn" onclick="handleCompare()">
+          <span class="btn-spinner" id="compare-spinner"></span>
+          <span id="compare-btn-text">Show Me Which Is Better</span>
+        </button>
+        <div class="loading-state" id="compare-loading">
+          <div class="loading-icon">⚖️</div>
+          <div class="loading-title">I am reading both documents...</div>
+          <div class="loading-sub">I will tell you which one protects you and which one does not.</div>
+          <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+        </div>
+        <div class="compare-results" id="compare-results">
+          <div class="compare-results-grid">
+            <div class="compare-result-card"><div class="compare-result-header"><div class="compare-result-title">Document A</div></div><div class="compare-result-body" id="compare-body-a"></div></div>
+            <div class="compare-result-card"><div class="compare-result-header"><div class="compare-result-title">Document B</div></div><div class="compare-result-body" id="compare-body-b"></div></div>
+          </div>
+          <div class="verdict-card"><div class="verdict-label">My Verdict</div><div class="verdict-title" id="verdict-title"></div><div class="verdict-body" id="verdict-body"></div></div>
+          <div class="compare-export-row">
+            <button class="export-btn" onclick="exportComparePDF()" style="padding:0.7rem 1.4rem;font-size:0.62rem">&#8595; Export Comparison PDF</button>
+            <button class="reset-btn" onclick="resetCompare()">Send me two more</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="disclaimer"><strong>On privacy.</strong> Everything you share with me stays between us. I do not store the raw text of your documents — only the analysis results, so I can compare them for you over time.</div>
+    </div>
+  </div>
+
+  <!-- HISTORY VIEW -->
+  <div class="view" id="view-history">
+    <div class="history-wrap">
+      <div class="page-header">
+        <div class="page-eyebrow"><span class="eyebrow-dot"></span>Document Memory</div>
+        <h1 class="page-title">Every document<br><em>I have ever read for you.</em></h1>
+        <p class="page-sub">I remember everything. When you send me a new document, I compare it against all of these.</p>
+      </div>
+      <div id="history-container">
+        <div class="history-empty">
+          <div class="history-empty-icon">📂</div>
+          <div class="history-empty-title">Nothing here yet.</div>
+          <div class="history-empty-sub">The first document you send me will live here. I will remember it and use it to make every future analysis more personal.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOURNEY VIEW -->
+  <div class="view" id="view-journey">
+    <div class="journey-wrap">
+      <div class="page-header">
+        <div class="page-eyebrow"><span class="eyebrow-dot"></span>Your Property Journey</div>
+        <h1 class="page-title">Here is where<br><em>you are headed.</em></h1>
+        <p class="page-sub" id="journey-sub">Every person who has ever owned property started exactly where you are. This is your map.</p>
+      </div>
+      <div id="journey-container"></div>
+    </div>
+  </div>
+
+</div><!-- end app-content -->
+
+<script>
+// ── FIREBASE ──
+firebase.initializeApp({
+  apiKey:"AIzaSyCDkT95fSa2hSstFJ9QvEaY_QSv3SuG-Gs",
+  authDomain:"saint-monte-52d77.firebaseapp.com",
+  projectId:"saint-monte-52d77",
+  storageBucket:"saint-monte-52d77.firebasestorage.app",
+  messagingSenderId:"844707151186",
+  appId:"1:844707151186:web:0ff8e52f69775af9ca4e8b"
+});
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+// ── STATE ──
+let currentUser=null,userProfile=null,userDocs=[];
+let currentMode='single',singleTab='paste',tabA='paste',tabB='paste';
+let uploadedFiles={single:null,a:null,b:null};
+let documentContext='',chatHistory=[],lastResult=null,lastDocName='Document';
+let compareResultA=null,compareResultB=null,compareVerdict='';
+let emailText='';
+
+// ── AUTH ──
+auth.onAuthStateChanged(async user=>{
+  if(user){
+    currentUser=user;
+    const snap=await db.collection('users').doc(user.uid).get();
+    if(snap.exists&&snap.data().profile){
+      userProfile=snap.data().profile;
+      await loadUserDocs();
+      showApp();
+    }else{
+      document.getElementById('signin-screen').style.display='none';
+      document.getElementById('onboarding-screen').style.display='block';
+    }
+  }else{
+    document.getElementById('signin-screen').style.display='flex';
+    document.getElementById('onboarding-screen').style.display='none';
+    document.getElementById('app-nav').style.display='none';
+    document.getElementById('app-content').style.display='none';
+  }
+});
+
+function signInWithGoogle(){
+  const provider=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(e=>console.error(e));
+}
+
+function signOut(){auth.signOut();}
+
+// ── ONBOARDING ──
+let obData={name:'',income:'',situation:'',area:'',deposit:''};
+let obStep=0;
+
+function selectOption(group,value){
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(el=>el.classList.remove('selected'));
+  document.querySelector(`[data-value="${value}"]`).classList.add('selected');
+  obData[group]=value;
+}
+
+function obNext(step){
+  if(step===0){
+    obData.name=document.getElementById('ob-name').value.trim();
+    obData.income=document.getElementById('ob-income').value.trim();
+    if(!obData.name){document.getElementById('ob-name').focus();return;}
+  }
+  if(step===1&&!obData.situation)return;
+  document.getElementById(`ob-step-${step}`).classList.remove('active');
+  document.getElementById(`ob-dot-${step}`).classList.remove('active');
+  document.getElementById(`ob-dot-${step}`).classList.add('done');
+  obStep=step+1;
+  document.getElementById(`ob-step-${obStep}`).classList.add('active');
+  document.getElementById(`ob-dot-${obStep}`).classList.add('active');
+}
+
+async function obFinish(){
+  obData.area=document.getElementById('ob-area').value.trim();
+  obData.deposit=document.getElementById('ob-deposit').value.trim();
+  document.getElementById('ob-finish-text').style.display='none';
+  document.getElementById('ob-spinner').style.display='block';
+  userProfile={...obData,createdAt:new Date().toISOString()};
+  await db.collection('users').doc(currentUser.uid).set({profile:userProfile},{merge:true});
+  userDocs=[];
+  showApp();
+}
+
+// ── SHOW APP ──
+function showApp(){
+  document.getElementById('signin-screen').style.display='none';
+  document.getElementById('onboarding-screen').style.display='none';
+  document.getElementById('app-nav').style.display='flex';
+  document.getElementById('app-content').style.display='block';
+  populateNav();
+  populateContextBanner();
+  renderHistory();
+  renderJourney();
+  const first=userProfile.name?userProfile.name.split(' ')[0]:'';
+  const hour=new Date().getHours();
+  const greet=hour<12?'Good morning':'hour'<17?'Good afternoon':'Good evening';
+  document.getElementById('advisor-title').innerHTML=`${greet}${first?', '+first:''}.<br><em>What shall we look at?</em>`;
+}
+
+function populateNav(){
+  const p=userProfile;
+  document.getElementById('nav-name').textContent=p.name||'—';
+  document.getElementById('nav-initials').textContent=(p.name||'?')[0].toUpperCase();
+  if(currentUser.photoURL){
+    const img=document.getElementById('nav-avatar');
+    img.src=currentUser.photoURL;img.style.display='block';
+    document.getElementById('nav-initials').style.display='none';
+  }
+  document.getElementById('doc-count').textContent=userDocs.length;
+}
+
+function populateContextBanner(){
+  const p=userProfile;
+  if(!p)return;
+  document.getElementById('context-banner').style.display='flex';
+  document.getElementById('ctx-name').textContent=p.name||'—';
+  document.getElementById('ctx-income').textContent=p.income||'—';
+  document.getElementById('ctx-area').textContent=p.area||'—';
+  document.getElementById('ctx-docs').textContent=userDocs.length;
+}
+
+// ── VIEWS ──
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ── FIRESTORE ──
+async function loadUserDocs(){
+  const snap=await db.collection('users').doc(currentUser.uid).collection('documents').orderBy('date','desc').limit(20).get();
+  userDocs=snap.docs.map(d=>({id:d.id,...d.data()}));
+}
+
+async function saveDoc(result,docName){
+  const entry={
+    name:docName,
+    date:new Date().toISOString(),
+    risk_score:result.risk_score,
+    fairness_score:result.fairness_score,
+    risk_verdict:result.risk_verdict||'',
+    fairness_verdict:result.fairness_verdict||'',
+    summary:result.summary||'',
+    bottom_line:result.bottom_line||'',
+    flags:(result.flags||[]).map(f=>({type:f.type,text:f.text}))
+  };
+  const ref=await db.collection('users').doc(currentUser.uid).collection('documents').add(entry);
+  userDocs.unshift({id:ref.id,...entry});
+  document.getElementById('doc-count').textContent=userDocs.length;
+  document.getElementById('ctx-docs').textContent=userDocs.length;
+  renderHistory();
+}
+
+// ── MEMORY CONTEXT ──
+function buildMemoryContext(){
+  if(!userDocs||userDocs.length===0)return'';
+  const recent=userDocs.slice(0,3);
+  const lines=recent.map(d=>{
+    const flags=(d.flags||[]).filter(f=>f.type==='red').slice(0,1).map(f=>f.text).join(', ');
+    return `- ${d.name} (${new Date(d.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}): Risk ${d.risk_score}/100, Fairness ${d.fairness_score}/100. ${flags?'Key concern: '+flags:''}`;
+  });
+  return`\n\nPAST DOCUMENTS I HAVE ALREADY REVIEWED FOR THIS CLIENT:\n${lines.join('\n')}`;
+}
+
+function buildProfileContext(){
+  if(!userProfile)return'';
+  const situationMap={renting:'Currently renting',saving:'Living at home and saving for a deposit',buying:'Ready to buy — has a deposit, exploring mortgages',owner:'Already a property owner'};
+  return`\nCLIENT PROFILE:\n- Name: ${userProfile.name||'Unknown'}\n- Monthly take-home income: ${userProfile.income||'Not specified'}\n- Situation: ${situationMap[userProfile.situation]||userProfile.situation||'Unknown'}\n- Target area: ${userProfile.area||'Not specified'}\n- Deposit saved: ${userProfile.deposit||'Not specified'}`;
+}
+
+// ── EXAMPLES ──
+const EXAMPLES={
+  tenancy:`The Tenant shall not make any alterations or additions to the Property without the prior written consent of the Landlord, such consent not to be unreasonably withheld. The Tenant shall be liable for any damage caused to the Property beyond fair wear and tear and shall upon termination of this Agreement restore the Property to its original condition at the Tenant's own expense. Failure to comply shall result in deductions from the tenancy deposit held under the Government-approved Tenancy Deposit Scheme.`,
+  mortgage:`The interest rate applicable to this mortgage is a tracker rate set at 1.89% above the Bank of England Base Rate for an initial period of 24 months, reverting thereafter to the lender's Standard Variable Rate currently standing at 6.74% per annum. Early repayment charges of 2% of the outstanding balance shall apply during the initial tracker period. The mortgage is subject to an annual overpayment allowance of 10% of the outstanding balance without penalty.`,
+  leasehold:`The Lessee covenants with the Lessor to pay the ground rent reserved by this lease of £350 per annum, such sum to double every 10 years from the date of this lease. The Lessee further covenants to pay a fair proportion of the Service Charge as determined by the Lessor's managing agents, including maintenance of common parts, building insurance, lift maintenance, and any major works deemed necessary under Section 20 of the Landlord and Tenant Act 1985.`,
+  service:`You are hereby notified pursuant to Section 20 of the Landlord and Tenant Act 1985 that the Landlord intends to carry out qualifying works comprising replacement of the roof covering, repointing of brickwork, and redecoration of common parts. The estimated total cost is £186,000. Your estimated contribution based on your lease apportionment of 8.3% is £15,438 plus VAT. You have 30 days from this notice to make written observations.`
+};
+function loadExample(k){document.getElementById('doc-input').value=EXAMPLES[k];updateCount('single');}
+function updateCount(s){
+  const m={single:['doc-input','char-count'],a:['doc-a','char-count-a'],b:['doc-b','char-count-b']};
+  const[i,c]=m[s]||m.single;
+  const el=document.getElementById(i),cnt=document.getElementById(c);
+  if(el&&cnt)cnt.textContent=el.value.length.toLocaleString()+' characters';
+}
+
+// ── MODE / TAB ──
+function setMode(mode){
+  currentMode=mode;
+  document.querySelectorAll('.mode-btn').forEach((b,i)=>b.classList.toggle('active',(mode==='single'&&i===0)||(mode==='compare'&&i===1)));
+  document.getElementById('single-mode').style.display=mode==='single'?'block':'none';
+  document.getElementById('compare-mode').style.display=mode==='compare'?'block':'none';
+}
+
+function switchTab(tab,slot){
+  if(slot==='single')singleTab=tab;
+  if(slot==='a')tabA=tab;
+  if(slot==='b')tabB=tab;
+  const suf=slot==='single'?'':'-'+slot;
+  const taId=slot==='single'?'doc-input':'doc-'+slot;
+  const uzId='upload-zone'+(slot==='single'?'':'-'+slot);
+  const flId='file-loaded'+suf;
+  const exId=slot==='single'?'examples-row':null;
+  const isPaste=tab==='paste';
+  const ta=document.getElementById(taId),uz=document.getElementById(uzId),fl=document.getElementById(flId);
+  if(ta)ta.style.display=isPaste?'block':'none';
+  if(uz)uz.classList.toggle('active',!isPaste&&!uploadedFiles[slot]);
+  if(fl){if(!isPaste&&uploadedFiles[slot])fl.classList.add('visible');else if(isPaste)fl.classList.remove('visible');}
+  if(exId){const ex=document.getElementById(exId);if(ex)ex.style.display=isPaste?'block':'none';}
+  const allBtns=slot==='single'?document.querySelectorAll('#single-mode .input-tabs .tab-btn'):document.querySelectorAll(`#compare-mode .compare-grid > div:${slot==='a'?'first':'last'}-child .input-tabs .tab-btn`);
+  allBtns.forEach((b,i)=>b.classList.toggle('active',(i===0&&isPaste)||(i===1&&!isPaste)));
+}
+
+// ── FILE ──
+function handleDragOver(e,s){e.preventDefault();document.getElementById('upload-zone'+(s==='single'?'':'-'+s)).classList.add('dragover');}
+function handleDragLeave(e,s){document.getElementById('upload-zone'+(s==='single'?'':'-'+s)).classList.remove('dragover');}
+function handleDrop(e,s){e.preventDefault();handleDragLeave(e,s);const f=e.dataTransfer.files[0];if(f)processFile(f,s);}
+function handleFileSelect(e,s){const f=e.target.files[0];if(f)processFile(f,s);}
+
+async function processFile(file,slot){
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(!['pdf','doc','docx'].includes(ext)){showError('Please upload a PDF or Word document.',slot);return;}
+  if(file.size>10*1024*1024){showError('File must be under 10MB.',slot);return;}
+  const suf=slot==='single'?'':'-'+slot;
+  document.getElementById('file-icon'+suf).textContent=ext==='pdf'?'📕':'📘';
+  document.getElementById('file-name'+suf).textContent=file.name;
+  document.getElementById('file-size'+suf).textContent=(file.size/1024).toFixed(1)+' KB';
+  document.getElementById('upload-zone'+(slot==='single'?'':'-'+slot)).classList.remove('active');
+  document.getElementById('file-loaded'+suf).classList.add('visible');
+  document.getElementById('char-count'+(slot==='single'?'':'-'+slot)).textContent='File ready';
+  if(ext==='pdf'){
+    const r=new FileReader();
+    r.onload=e=>{uploadedFiles[slot]={type:'pdf',content:e.target.result.split(',')[1],name:file.name};};
+    r.readAsDataURL(file);
+  }else{
+    const r=new FileReader();
+    r.onload=async e=>{
+      try{const res=await mammoth.extractRawText({arrayBuffer:e.target.result});uploadedFiles[slot]={type:'text',content:res.value,name:file.name};}
+      catch{showError('Could not read this Word document. Try saving as PDF.',slot);}
+    };
+    r.readAsArrayBuffer(file);
+  }
+}
+
+function removeFile(slot){
+  uploadedFiles[slot]=null;
+  const suf=slot==='single'?'':'-'+slot;
+  const fi=document.getElementById('file-input'+(slot==='single'?'':'-'+slot));
+  if(fi)fi.value='';
+  document.getElementById('file-loaded'+suf).classList.remove('visible');
+  document.getElementById('upload-zone'+(slot==='single'?'':'-'+slot)).classList.add('active');
+  document.getElementById('char-count'+(slot==='single'?'':'-'+slot)).textContent='No file selected';
+}
+
+function showError(msg,slot){
+  const id=slot==='single'?'error-card':'compare-error-card';
+  const ec=document.getElementById(id);
+  if(ec){ec.textContent=msg;ec.classList.add('visible');}
+}
+
+// ── JSON HELPERS ──
+function readContent(data){
+  if(!data||!data.content||!Array.isArray(data.content)){
+    throw new Error(data&&data.error?data.error.message:'Unexpected response from AI.');
+  }
+  return data.content.map(b=>b.text||'').join('');
+}
+
+function extractJSON(raw){
+  let s=raw.replace(/```json|```/g,'').trim();
+  const start=s.indexOf('{'),end=s.lastIndexOf('}');
+  if(start===-1||end===-1||end<=start)throw new Error('No JSON found in response.');
+  s=s.slice(start,end+1);
+  try{return JSON.parse(s);}catch(_){}
+  s=s.replace(/,\s*([}\]])/g,'$1');
+  try{return JSON.parse(s);}catch(_){}
+  s=repairTruncated(s);
+  return JSON.parse(s);
+}
+
+function repairTruncated(s){
+  let t=s.trimEnd().replace(/,\s*$/,'');
+  let braces=0,brackets=0,inStr=false,esc=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(esc){esc=false;continue;}if(c==='\\'){esc=true;continue;}
+    if(c==='"'){inStr=!inStr;continue;}if(inStr)continue;
+    if(c==='{')braces++;else if(c==='}')braces--;
+    else if(c==='[')brackets++;else if(c===']')brackets--;
+  }
+  if(inStr){t=t.slice(0,t.lastIndexOf('"'));}
+  t=t.replace(/,\s*"[^"]*$/,'').replace(/,\s*$/,'');
+  for(let i=0;i<brackets;i++)t+='"]';
+  for(let i=0;i<braces;i++)t+='}';
+  return t;
+}
+
+function normalise(r){
+  return{
+    summary:r.summary||'',risk_score:typeof r.risk_score==='number'?r.risk_score:50,
+    risk_verdict:r.risk_verdict||'Review carefully',risk_explanation:r.risk_explanation||'',
+    fairness_score:typeof r.fairness_score==='number'?r.fairness_score:50,
+    fairness_verdict:r.fairness_verdict||'Assess before signing',fairness_explanation:r.fairness_explanation||'',
+    key_points:Array.isArray(r.key_points)?r.key_points:[],flags:Array.isArray(r.flags)?r.flags:[],
+    plain_terms:Array.isArray(r.plain_terms)?r.plain_terms:[],bottom_line:r.bottom_line||'',
+    suggested_questions:Array.isArray(r.suggested_questions)?r.suggested_questions:[],
+    memory_insight:r.memory_insight||''
+  };
+}
+
+// ── BUILD MESSAGE ──
+async function buildMessage(slot){
+  const file=uploadedFiles[slot];
+  const tab=slot==='single'?singleTab:slot==='a'?tabA:tabB;
+  const inputId=slot==='single'?'doc-input':'doc-'+slot;
+  if(tab==='upload'&&file){
+    if(file.type==='pdf')return{messages:[{role:'user',content:[{type:'document',source:{type:'base64',media_type:'application/pdf',data:file.content}},{type:'text',text:'Analyse this property document and return the JSON.'}]}],context:'[PDF: '+file.name+']',name:file.name};
+    if(!file.content||file.content.length<30)throw new Error('Could not extract enough text from this file.');
+    return{messages:[{role:'user',content:'Document:\n\n'+file.content+'\n\nAnalyse this and return the JSON.'}],context:file.content,name:file.name};
+  }
+  const text=document.getElementById(inputId).value.trim();
+  if(!text||text.length<30)throw new Error('Please paste at least 30 characters of text.');
+  return{messages:[{role:'user',content:'Document:\n\n'+text+'\n\nAnalyse this and return the JSON.'}],context:text,name:'Pasted Document'};
+}
+
+// ── TRANSLATE ──
+function setLoading(on){
+  const btn=document.getElementById('translate-btn');
+  btn.disabled=on;
+  document.getElementById('btn-spinner').style.display=on?'block':'none';
+  document.getElementById('btn-text').textContent=on?'Reading...':'Brief Me';
+  document.getElementById('loading-state').classList.toggle('visible',on);
+}
+
+function buildSingleSystem(){
+  const profile=buildProfileContext();
+  const memory=buildMemoryContext();
+  return`You are Saint-Monté — a personal property advisor who knows this client intimately. You are not a generic tool. You are their trusted right hand.\n${profile}${memory}\n\nAnalyse the document they have sent you. Because you know their profile and history, you can make observations that no generic AI can make — such as noting if rent is a high percentage of their income, or if this document is riskier than a previous one you reviewed.\n\nReturn ONLY valid JSON, no markdown:\n{\n  "summary": "2-3 sentence plain English summary, written personally to this client.",\n  "risk_score": 42,\n  "risk_verdict": "Moderately Risky",\n  "risk_explanation": "One sentence. If you know their income, reference whether they can absorb this financially.",\n  "fairness_score": 58,\n  "fairness_verdict": "Somewhat Fair",\n  "fairness_explanation": "One sentence on how fair the other party's terms are.",\n  "memory_insight": "If they have past documents: one sentence comparing this to a previous document. Otherwise leave empty string.",\n  "key_points": ["point 1","point 2","point 3"],\n  "flags": [\n    { "type": "green|amber|red", "text": "flag text referencing their specific situation where possible", "negotiation_tip": "For amber or red only: exact words to say to push back." }\n  ],\n  "plain_terms": [{ "term": "legal term", "meaning": "plain English" }],\n  "bottom_line": "One direct sentence. Address them personally if you have their name.",\n  "suggested_questions": ["Question 1?","Question 2?","Question 3?"]\n}`;
+}
+
+async function handleTranslate(){
+  document.getElementById('error-card').classList.remove('visible');
+  ['result-card','risk-banner','fair-banner','followup-card','email-card'].forEach(id=>document.getElementById(id).classList.remove('visible'));
+  document.getElementById('memory-insight').classList.remove('visible');
+  let msgData;
+  try{msgData=await buildMessage('single');}catch(e){showError(e.message,'single');return;}
+  setLoading(true);
+  documentContext=msgData.context;lastDocName=msgData.name;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1600,system:buildSingleSystem(),messages:msgData.messages})});
+    const data=await res.json();
+    const result=normalise(extractJSON(readContent(data)));
+    lastResult=result;chatHistory=[];
+    setLoading(false);
+    if(result.memory_insight&&result.memory_insight.length>10){
+      document.getElementById('memory-insight-text').textContent=result.memory_insight;
+      document.getElementById('memory-insight').classList.add('visible');
+    }
+    renderScores(result);renderResult(result);
+    renderFollowup(result.suggested_questions||[]);
+    generateEmail(result);
+    if(currentUser)await saveDoc(result,lastDocName);
+    renderJourney();
+  }catch(e){
+    setLoading(false);showError('Something went wrong. Please try again.','single');console.error(e);
+  }
+}
+
+// ── SCORES ──
+function renderScores(r){
+  const risk=r.risk_score,fair=r.fairness_score;
+  const rb=document.getElementById('risk-banner'),rc=document.getElementById('risk-circle');
+  document.getElementById('risk-num').textContent=risk;
+  document.getElementById('risk-verdict').textContent=r.risk_verdict;
+  document.getElementById('risk-desc').textContent=r.risk_explanation;
+  rb.classList.remove('risk-low','risk-medium','risk-high');rc.classList.remove('risk-low','risk-medium','risk-high');
+  const rcls=risk<35?'risk-low':risk<65?'risk-medium':'risk-high';
+  rb.classList.add(rcls);rc.classList.add(rcls);rb.classList.add('visible');
+  const fb=document.getElementById('fair-banner'),fc=document.getElementById('fair-circle');
+  document.getElementById('fair-num').textContent=fair;
+  document.getElementById('fair-verdict').textContent=r.fairness_verdict;
+  document.getElementById('fair-desc').textContent=r.fairness_explanation;
+  fb.classList.remove('fair-high','fair-medium','fair-low');fc.classList.remove('fair-high','fair-medium','fair-low');
+  const fcls=fair>=65?'fair-high':fair>=35?'fair-medium':'fair-low';
+  fb.classList.add(fcls);fc.classList.add(fcls);fb.classList.add('visible');
+}
+
+// ── RENDER RESULT ──
+function renderResult(r){
+  const icons={green:'✓',amber:'⚠',red:'✕'};
+  let html='';
+  html+=`<div class="section-block"><div class="section-heading">What it actually says</div><div class="section-text">${r.summary}</div></div>`;
+  if(r.key_points&&r.key_points.length)html+=`<div class="section-block"><div class="section-heading">Key points</div>${r.key_points.map(p=>`<div class="flag-item flag-green"><span class="flag-icon">·</span><span class="flag-text">${p}</span></div>`).join('')}</div>`;
+  if(r.flags&&r.flags.length)html+=`<div class="section-block"><div class="section-heading">Flags</div>${r.flags.map(f=>`<div><div class="flag-item flag-${f.type}"><span class="flag-icon">${icons[f.type]}</span><span class="flag-text">${f.text}</span></div>${f.negotiation_tip?`<div class="negotiation-block"><div class="negotiation-label">🗣 How to push back</div><div class="negotiation-text">"${f.negotiation_tip}"</div></div>`:''}</div>`).join('')}</div>`;
+  if(r.plain_terms&&r.plain_terms.length)html+=`<div class="section-block"><div class="section-heading">Terms decoded</div>${r.plain_terms.map(t=>`<div class="flag-item flag-amber"><span class="flag-icon">📖</span><span class="flag-text"><strong>${t.term}:</strong> ${t.meaning}</span></div>`).join('')}</div>`;
+  if(r.bottom_line)html+=`<div class="section-block"><div class="section-heading">The bottom line</div><div class="section-text" style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic">${r.bottom_line}</div></div>`;
+  document.getElementById('result-body').innerHTML=html;
+  document.getElementById('result-card').classList.add('visible');
+  document.getElementById('result-card').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── EMAIL ──
+async function generateEmail(result){
+  const redAmber=(result.flags||[]).filter(f=>f.type==='red'||f.type==='amber');
+  document.getElementById('email-card').classList.add('visible');
+  document.getElementById('email-body').innerHTML=`<div class="email-body-wrap" style="padding:1.5rem 2rem;font-size:0.78rem;color:var(--muted);font-style:italic">Writing your negotiation email...</div>`;
+  if(!redAmber.length){emailText='No significant concerns found. No negotiation email is required.';document.getElementById('email-body').innerHTML=`<div class="email-body-wrap" style="padding:1.5rem 2rem"><div class="email-text">${emailText}</div></div>`;return;}
+  const flagSummary=redAmber.map((f,i)=>`${i+1}. ${f.text}`).join('\n');
+  const name=userProfile&&userProfile.name?userProfile.name:'[Your Name]';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,messages:[{role:'user',content:`Write a professional, polite and firm negotiation email from ${name} to their landlord or lender addressing these concerns:\n${flagSummary}\n\nUse [Landlord/Agent Name] as placeholder for the recipient. Keep it under 250 words. Formal English. Direct but respectful.`}]})});
+    const eData=await res.json();
+    emailText=readContent(eData).trim();
+    document.getElementById('email-body').innerHTML=`<div class="email-body-wrap" style="padding:1.5rem 2rem"><div class="email-text">${emailText}</div></div>`;
+  }catch(e){document.getElementById('email-body').innerHTML=`<div class="email-body-wrap" style="padding:1.5rem 2rem;font-size:0.78rem;color:var(--red)">Could not generate email. Please try again.</div>`;}
+}
+
+function copyEmail(){
+  if(!emailText)return;
+  navigator.clipboard.writeText(emailText).then(()=>{const b=document.querySelector('.email-copy-btn');b.textContent='Copied!';setTimeout(()=>b.textContent='Copy Email',2000);});
+}
+
+// ── FOLLOW-UP ──
+function renderFollowup(questions){
+  document.getElementById('suggested-qs').innerHTML=questions.map(q=>`<div class="suggested-q" onclick="useSuggested(this)">${q}</div>`).join('');
+  document.getElementById('chat-messages').innerHTML='';chatHistory=[];
+  document.getElementById('followup-card').classList.add('visible');
+}
+function useSuggested(el){document.getElementById('followup-input').value=el.textContent;sendFollowup();}
+function handleFollowupKey(e){if(e.key==='Enter')sendFollowup();}
+async function sendFollowup(){
+  const input=document.getElementById('followup-input'),q=input.value.trim();
+  if(!q)return;input.value='';
+  document.getElementById('followup-send').disabled=true;
+  document.getElementById('suggested-qs').innerHTML='';
+  addChatMsg('user',q);const typing=addTyping();
+  chatHistory.push({role:'user',content:q});
+  const sys=`You are Saint-Monté, a personal property advisor. You know this client:${buildProfileContext()}\n\nYou have already read their document. Answer their follow-up question clearly and personally in plain English. Be concise and warm. The document content:\n---\n${documentContext}\n---`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,system:sys,messages:chatHistory})});
+    const fData=await res.json();const reply=readContent(fData).trim();
+    chatHistory.push({role:'assistant',content:reply});typing.remove();addChatMsg('bot',reply);
+  }catch(e){typing.remove();addChatMsg('bot','Something went wrong. Please try again.');}
+  document.getElementById('followup-send').disabled=false;input.focus();
+}
+function addChatMsg(role,text){
+  const msgs=document.getElementById('chat-messages'),div=document.createElement('div');
+  div.className=`chat-msg ${role}`;
+  div.innerHTML=`<div class="chat-avatar ${role==='bot'?'bot':'user-av'}">${role==='bot'?'SM':'You'}</div><div class="chat-bubble">${text}</div>`;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return div;
+}
+function addTyping(){
+  const msgs=document.getElementById('chat-messages'),div=document.createElement('div');
+  div.className='chat-msg bot';
+  div.innerHTML=`<div class="chat-avatar bot">SM</div><div class="chat-typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return div;
+}
+
+// ── HISTORY RENDER ──
+function renderHistory(){
+  const container=document.getElementById('history-container');
+  if(!userDocs||userDocs.length===0){
+    container.innerHTML=`<div class="history-empty"><div class="history-empty-icon">📂</div><div class="history-empty-title">Nothing here yet.</div><div class="history-empty-sub">The first document you send me will live here. I will remember it and use it to make every future analysis more personal.</div></div>`;
+    return;
+  }
+  const sc=s=>s<35?'#4A8A6A':s<65?'#9A7030':'#A04030';
+  const fc=f=>f>=65?'#4A8A6A':f>=35?'#9A7030':'#A04030';
+  container.innerHTML=`<div class="history-list">${userDocs.map(d=>{
+    const redCount=(d.flags||[]).filter(f=>f.type==='red').length;
+    const amberCount=(d.flags||[]).filter(f=>f.type==='amber').length;
+    const greenCount=(d.flags||[]).filter(f=>f.type==='green').length;
+    return`<div class="history-card">
+      <div class="history-scores">
+        <div class="mini-score" style="color:${sc(d.risk_score)};border-color:${sc(d.risk_score)}"><span class="mini-score-num">${d.risk_score}</span><span class="mini-score-label">Risk</span></div>
+        <div class="mini-score" style="color:${fc(d.fairness_score)};border-color:${fc(d.fairness_score)}"><span class="mini-score-num">${d.fairness_score}</span><span class="mini-score-label">Fair</span></div>
+      </div>
+      <div class="history-info">
+        <div class="history-name">${d.name}</div>
+        <div class="history-date">${new Date(d.date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div>
+        <div class="history-summary">${d.summary||''}</div>
+        <div class="history-bottom">${d.bottom_line||''}</div>
+        <div class="history-flags">
+          ${redCount?`<span class="hflag hflag-red">${redCount} red flag${redCount>1?'s':''}</span>`:''}
+          ${amberCount?`<span class="hflag hflag-amber">${amberCount} to watch</span>`:''}
+          ${greenCount?`<span class="hflag hflag-green">${greenCount} in your favour</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// ── JOURNEY RENDER ──
+function renderJourney(){
+  const p=userProfile;if(!p)return;
+  const totalDocs=userDocs.length;
+  const avgRisk=totalDocs?Math.round(userDocs.reduce((a,d)=>a+d.risk_score,0)/totalDocs):0;
+  const situationStageMap={saving:0,renting:1,buying:2,owner:3};
+  const currentStage=situationStageMap[p.situation]||0;
+  document.getElementById('stat-grid-container')&&(document.getElementById('stat-grid-container').remove());
+  const stages=[
+    {icon:'🗺️',label:'Stage 1',title:'Understanding the Market',desc:'Learning how property works — rentals, mortgages, contracts — before committing to anything.',actions:['Understand what AST means','Learn what a mortgage offer contains','Know your tenant rights']},
+    {icon:'🔑',label:'Stage 2',title:'First Rental',desc:'Navigating the rental market with confidence. Reading every document before signing.',actions:['Send at least one tenancy agreement to Saint-Monté','Negotiate at least one clause','Build a rental history']},
+    {icon:'💰',label:'Stage 3',title:'Building Credit & Savings',desc:'Preparing the financial foundation that lenders will scrutinise.',actions:['Maintain a clean credit record for 12+ months','Save a minimum 5% deposit','Reduce all outstanding debt']},
+    {icon:'🏦',label:'Stage 4',title:'Mortgage Ready',desc:'Approaching lenders with confidence. Reading mortgage offers so nothing surprises you.',actions:['Compare at least two mortgage offers','Understand your APRC and SVR','Have a solicitor on standby']},
+    {icon:'🏠',label:'Stage 5',title:'First Purchase',desc:'Owning. The entire journey was building toward this.',actions:['Complete exchange of contracts','Arrange buildings insurance','Register with Land Registry']}
+  ];
+  const nextStepMessages={
+    0:`Your priority right now is education. Before you sign anything — tenancy, mortgage, service charge — send it to me first. Every document you read builds the knowledge that will protect you when the stakes are higher.`,
+    1:`You are in the rental market. This is where most people get taken advantage of. Send me every tenancy agreement before you sign it. I will flag every clause worth pushing back on.`,
+    2:`You are renting and thinking ahead. This is exactly the right mindset. While you save, use me to read every document that crosses your path — it builds the literacy you will need when you buy.`,
+    3:`You are close. When mortgage offers arrive, send them to me before you respond to anyone. The difference between a good and a poor mortgage offer can cost tens of thousands over the term.`,
+    4:`You are in it. Every document from this point — surveys, contracts, completion statements — deserves careful reading. I am here for all of it.`
+  };
+  const wrap=document.getElementById('journey-container');
+  let stagesHTML=`<div class="next-step-card"><div class="next-step-label">Where You Are Now</div><div class="next-step-title">${stages[currentStage].title}</div><div class="next-step-body">${nextStepMessages[currentStage]}</div></div>`;
+  stagesHTML+=`<div class="stat-grid"><div class="stat-card"><div class="stat-num">${totalDocs}</div><div class="stat-label">Documents reviewed</div></div><div class="stat-card"><div class="stat-num">${totalDocs?avgRisk:'—'}</div><div class="stat-label">Average risk score</div></div><div class="stat-card"><div class="stat-num">${currentStage+1}/5</div><div class="stat-label">Journey stage</div></div></div>`;
+  stagesHTML+=`<div class="journey-stages">`;
+  stages.forEach((s,i)=>{
+    const isDone=i<currentStage,isCurrent=i===currentStage,isUpcoming=i>currentStage;
+    const nodeClass=isDone?'done':isCurrent?'current':'upcoming';
+    const lineClass=isDone?'done':'';
+    const labelClass=isCurrent?'current':'';
+    stagesHTML+=`<div class="journey-stage">
+      <div class="stage-spine"><div class="stage-node ${nodeClass}">${isDone?'✓':s.icon}</div>${i<stages.length-1?`<div class="stage-line ${lineClass}"></div>`:''}</div>
+      <div class="stage-content">
+        <div class="stage-label ${labelClass}">${s.label}${isCurrent?' · You are here':''}</div>
+        <div class="stage-title">${s.title}</div>
+        <div class="stage-desc">${s.desc}</div>
+        ${isCurrent||isDone?`<div class="stage-actions">${s.actions.map((a,ai)=>`<div class="stage-action ${isDone?'done-action':''}"><span class="stage-action-icon">${isDone?'✓':'○'}</span>${a}</div>`).join('')}</div>`:''}
+      </div>
+    </div>`;
+  });
+  stagesHTML+=`</div>`;
+  wrap.innerHTML=stagesHTML;
+}
+
+// ── COMPARE ──
+const COMPARE_SYSTEM_BASE=`You are Saint-Monté, a personal property advisor. Analyse this property document. Return ONLY valid JSON:\n{"summary":"2-3 sentence plain English summary.","risk_score":42,"risk_verdict":"Moderately Risky","fairness_score":60,"fairness_verdict":"Fairly Balanced","flags":[{"type":"green|amber|red","text":"flag text"}],"bottom_line":"One honest sentence."}`;
+
+async function handleCompare(){
+  document.getElementById('compare-error-card').classList.remove('visible');
+  document.getElementById('compare-results').classList.remove('visible');
+  let msgA,msgB;
+  try{msgA=await buildMessage('a');}catch(e){showError('Document A: '+e.message,'compare');return;}
+  try{msgB=await buildMessage('b');}catch(e){showError('Document B: '+e.message,'compare');return;}
+  const btn=document.getElementById('compare-btn');
+  btn.disabled=true;
+  document.getElementById('compare-spinner').style.display='block';
+  document.getElementById('compare-btn-text').textContent='Reading both...';
+  document.getElementById('compare-loading').classList.add('visible');
+  const profileCtx=buildProfileContext();
+  const sys=COMPARE_SYSTEM_BASE+(profileCtx?`\n${profileCtx}`:'');
+  try{
+    const[resA,resB]=await Promise.all([
+      fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,system:sys,messages:msgA.messages})}),
+      fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,system:sys,messages:msgB.messages})})
+    ]);
+    const dataA=await resA.json(),dataB=await resB.json();
+    const rA=normalise(extractJSON(readContent(dataA)));
+    const rB=normalise(extractJSON(readContent(dataB)));
+    const name=userProfile&&userProfile.name?userProfile.name:'you';
+    const verdictRes=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:`Document A (risk:${rA.risk_score}, fairness:${rA.fairness_score}): ${rA.summary}\nDocument B (risk:${rB.risk_score}, fairness:${rB.fairness_score}): ${rB.summary}\n\nYou are Saint-Monté speaking directly to ${name}. Give a 3-4 sentence personal verdict on which document is better for them and why. Be direct and warm. Start with which document is preferable.`}]})});
+    const vData=await verdictRes.json();
+    const verdict=readContent(vData).trim();
+    compareResultA=rA;compareResultB=rB;compareVerdict=verdict;
+    document.getElementById('compare-loading').classList.remove('visible');
+    btn.disabled=false;document.getElementById('compare-spinner').style.display='none';
+    document.getElementById('compare-btn-text').textContent='Show Me Which Is Better';
+    renderCompareResults(rA,rB,verdict);
+  }catch(e){
+    document.getElementById('compare-loading').classList.remove('visible');
+    btn.disabled=false;document.getElementById('compare-spinner').style.display='none';
+    document.getElementById('compare-btn-text').textContent='Show Me Which Is Better';
+    showError('Something went wrong. Please try again.','compare');console.error(e);
+  }
+}
+
+function renderCompareResults(rA,rB,verdict){
+  const icons={green:'✓',amber:'⚠',red:'✕'};
+  const sc=s=>s<35?'#4A8A6A':s<65?'#9A7030':'#A04030';
+  const fc=f=>f>=65?'#4A8A6A':f>=35?'#9A7030':'#A04030';
+  function buildHTML(r){
+    let html=`<div style="display:flex;gap:0.7rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border)">`;
+    html+=`<div style="width:48px;height:48px;border-radius:50%;border:2px solid ${sc(r.risk_score)};display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0"><span style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:300;color:${sc(r.risk_score)};line-height:1">${r.risk_score}</span><span style="font-size:0.4rem;letter-spacing:0.1em;text-transform:uppercase;color:${sc(r.risk_score)};opacity:0.7">Risk</span></div>`;
+    html+=`<div style="width:48px;height:48px;border-radius:50%;border:2px solid ${fc(r.fairness_score)};display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0"><span style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:300;color:${fc(r.fairness_score)};line-height:1">${r.fairness_score}</span><span style="font-size:0.4rem;letter-spacing:0.1em;text-transform:uppercase;color:${fc(r.fairness_score)};opacity:0.7">Fair</span></div>`;
+    html+=`<div><div style="font-family:'Cormorant Garamond',serif;font-size:0.9rem;color:var(--navy);margin-bottom:0.2rem">${r.risk_verdict} · ${r.fairness_verdict}</div><div style="font-size:0.7rem;color:var(--muted);line-height:1.5">${r.summary}</div></div></div>`;
+    (r.flags||[]).forEach(f=>{html+=`<div class="flag-item flag-${f.type}" style="margin-bottom:0.5rem"><span class="flag-icon">${icons[f.type]}</span><span class="flag-text" style="font-size:0.72rem">${f.text}</span></div>`;});
+    html+=`<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);font-family:'Cormorant Garamond',serif;font-size:0.9rem;font-style:italic;color:var(--navy)">${r.bottom_line}</div>`;
+    return html;
+  }
+  document.getElementById('compare-body-a').innerHTML=buildHTML(rA);
+  document.getElementById('compare-body-b').innerHTML=buildHTML(rB);
+  const aBetter=rA.risk_score<rB.risk_score||(rA.risk_score===rB.risk_score&&rA.fairness_score>rB.fairness_score);
+  document.getElementById('verdict-title').textContent=(aBetter?'Document A':'Document B')+' is the stronger choice.';
+  document.getElementById('verdict-body').textContent=verdict;
+  document.getElementById('compare-results').classList.add('visible');
+  document.getElementById('compare-results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── PDF EXPORTS ──
+function scoreColor(s){return s<35?[74,138,106]:s<65?[154,112,48]:[160,64,48];}
+function fairColor(f){return f>=65?[74,138,106]:f>=35?[154,112,48]:[160,64,48];}
+
+function pdfInit(){
+  const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});
+  const W=doc.internal.pageSize.getWidth();const margin=50;const maxW=W-margin*2;let y=margin;
+  const navy=[27,42,74],gold=[184,151,90],muted=[122,114,104];
+  function addLine(){doc.setDrawColor(220,215,205);doc.setLineWidth(0.5);doc.line(margin,y,W-margin,y);y+=14;}
+  function write(text,size,color,bold,italic,mw){
+    doc.setFontSize(size);doc.setTextColor(...color);
+    doc.setFont('helvetica',bold&&italic?'bolditalic':bold?'bold':italic?'italic':'normal');
+    const lines=doc.splitTextToSize(String(text||''),mw||maxW);
+    doc.text(lines,margin,y);y+=lines.length*(size*1.45);
+  }
+  function checkPage(n){if(y+n>doc.internal.pageSize.getHeight()-margin){doc.addPage();y=margin;}}
+  function footer(){const tp=doc.getNumberOfPages();for(let i=1;i<=tp;i++){doc.setPage(i);const ph=doc.internal.pageSize.getHeight();doc.setFontSize(8);doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.text('Saint-Monté · Your Property Advisor',margin,ph-20);doc.text('Page '+i+' of '+tp,W-margin,ph-20,{align:'right'});}}
+  function header(title){
+    doc.setFillColor(27,42,74);doc.rect(0,0,W,80,'F');
+    doc.setFontSize(20);doc.setTextColor(255,255,255);doc.setFont('helvetica','normal');doc.text('SAINT-MONTÉ',margin,38);
+    doc.setFontSize(9);doc.setTextColor(184,151,90);doc.text(title,margin,54);
+    doc.setFontSize(9);doc.setTextColor(200,200,200);doc.text(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),W-margin,54,{align:'right'});
+    if(userProfile&&userProfile.name){doc.text(userProfile.name,W-margin,38,{align:'right'});}
+    y=110;
+  }
+  return{doc,W,margin,maxW,y:()=>y,setY:v=>{y=v},navy,gold,muted,addLine,write,checkPage,footer,header};
+}
+
+function exportPDF(){
+  if(!lastResult)return;
+  const p=pdfInit();const{doc,W,margin,maxW,navy,gold,muted,addLine,write,checkPage,footer,header}=p;
+  const r=lastResult;header('YOUR PERSONAL BRIEFING');
+  const rc=scoreColor(r.risk_score),fc=fairColor(r.fairness_score);
+  doc.setFillColor(...rc);doc.roundedRect(margin,p.y(),maxW/2-8,55,5,5,'F');
+  doc.setFontSize(24);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.text(String(r.risk_score),margin+18,p.y()+34);
+  doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text('RISK SCORE',margin+18,p.y()+47);
+  const rv=doc.splitTextToSize(r.risk_verdict||'',maxW/2-80);doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text(rv,margin+58,p.y()+24);
+  const re=doc.splitTextToSize(r.risk_explanation||'',maxW/2-80);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text(re,margin+58,p.y()+38);
+  const hx=margin+maxW/2+8;
+  doc.setFillColor(...fc);doc.roundedRect(hx,p.y(),maxW/2-8,55,5,5,'F');
+  doc.setFontSize(24);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.text(String(r.fairness_score),hx+18,p.y()+34);
+  doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text('FAIRNESS',hx+18,p.y()+47);
+  const fv=doc.splitTextToSize(r.fairness_verdict||'',maxW/2-80);doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text(fv,hx+58,p.y()+24);
+  const fe=doc.splitTextToSize(r.fairness_explanation||'',maxW/2-80);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text(fe,hx+58,p.y()+38);
+  p.setY(p.y()+70);
+  doc.setFontSize(9);doc.setTextColor(...muted);doc.setFont('helvetica','italic');doc.text('Document: '+lastDocName,margin,p.y());p.setY(p.y()+20);
+  addLine();
+  checkPage(60);write('WHAT IT ACTUALLY SAYS',8,gold,true,false);p.setY(p.y()+4);write(r.summary,10,navy,false,false);p.setY(p.y()+12);addLine();
+  if(r.key_points&&r.key_points.length){checkPage(50);write('KEY POINTS',8,gold,true,false);p.setY(p.y()+4);r.key_points.forEach(pt=>{checkPage(22);write('  \u2022  '+pt,10,navy,false,false);p.setY(p.y()+2);});p.setY(p.y()+10);addLine();}
+  if(r.flags&&r.flags.length){
+    checkPage(50);write('FLAGS',8,gold,true,false);p.setY(p.y()+4);
+    const fc2={green:[74,138,106],amber:[154,112,48],red:[160,64,48]};
+    r.flags.forEach(f=>{
+      checkPage(40);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(...(fc2[f.type]||navy));doc.text({green:'IN YOUR FAVOUR',amber:'WORTH NOTING',red:'WATCH OUT'}[f.type]||'',margin,p.y());p.setY(p.y()+12);
+      write(f.text,10,navy,false,false);
+      if(f.negotiation_tip){checkPage(28);p.setY(p.y()+2);doc.setFillColor(245,242,235);const tl=doc.splitTextToSize('"'+f.negotiation_tip+'"',maxW-20);doc.roundedRect(margin,p.y()-10,maxW,tl.length*14+14,3,3,'F');doc.setFontSize(8);doc.setTextColor(...navy);doc.setFont('helvetica','italic');doc.text(tl,margin+10,p.y()+2);p.setY(p.y()+tl.length*14+10);}
+      p.setY(p.y()+6);
+    });
+    addLine();
+  }
+  if(r.plain_terms&&r.plain_terms.length){checkPage(50);write('TERMS DECODED',8,gold,true,false);p.setY(p.y()+4);r.plain_terms.forEach(t=>{checkPage(22);doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(...navy);doc.text((t.term||'')+':',margin,p.y());const tw=doc.getTextWidth((t.term||'')+':  ');doc.setFont('helvetica','normal');const ml=doc.splitTextToSize(t.meaning||'',maxW-tw);doc.text(ml,margin+tw,p.y());p.setY(p.y()+Math.max(ml.length*14,14)+4);});p.setY(p.y()+6);addLine();}
+  if(r.bottom_line){checkPage(50);write('THE BOTTOM LINE',8,gold,true,false);p.setY(p.y()+4);write(r.bottom_line,12,navy,false,true);}
+  if(emailText&&emailText.length>30){doc.addPage();p.setY(50);write('YOUR NEGOTIATION EMAIL',8,gold,true,false);p.setY(p.y()+8);write(emailText,10,navy,false,false);}
+  footer();doc.save('saint-monte-briefing.pdf');
+}
+
+function exportComparePDF(){
+  if(!compareResultA||!compareResultB)return;
+  const p=pdfInit();const{doc,W,margin,maxW,navy,gold,muted,addLine,write,checkPage,footer,header}=p;
+  header('COMPARISON BRIEFING');
+  doc.setFillColor(27,42,74);doc.roundedRect(margin,p.y(),maxW,65,6,6,'F');
+  doc.setFontSize(8);doc.setTextColor(184,151,90);doc.setFont('helvetica','bold');doc.text('MY VERDICT',margin+16,p.y()+18);
+  const vtitle=document.getElementById('verdict-title').textContent;
+  const vtl=doc.splitTextToSize(vtitle,maxW-32);doc.setFontSize(12);doc.setTextColor(255,255,255);doc.setFont('helvetica','italic');doc.text(vtl,margin+16,p.y()+32);
+  const vbl=doc.splitTextToSize(compareVerdict,maxW-32);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(200,200,200);doc.text(vbl,margin+16,p.y()+48);
+  p.setY(p.y()+85);
+  const colW=(maxW-16)/2;const icons2={green:'[OK]',amber:'[!!]',red:'[XX]'};
+  function col(r,label,xOff){
+    let cy=p.y();
+    doc.setFontSize(8);doc.setTextColor(...muted);doc.setFont('helvetica','bold');doc.text(label,xOff,cy);cy+=16;
+    const rsc=scoreColor(r.risk_score),ffc=fairColor(r.fairness_score);
+    doc.setFillColor(...rsc);doc.circle(xOff+10,cy+8,9,'F');doc.setFontSize(7);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.text(String(r.risk_score),xOff+10,cy+11,{align:'center'});
+    doc.setFillColor(...ffc);doc.circle(xOff+32,cy+8,9,'F');doc.text(String(r.fairness_score),xOff+32,cy+11,{align:'center'});
+    doc.setFontSize(6);doc.setTextColor(...muted);doc.text('Risk',xOff+10,cy+23,{align:'center'});doc.text('Fair',xOff+32,cy+23,{align:'center'});
+    cy+=34;
+    doc.setFontSize(9);doc.setTextColor(...navy);doc.setFont('helvetica','normal');
+    const sl=doc.splitTextToSize(r.summary||'',colW-10);doc.text(sl,xOff,cy);cy+=sl.length*13+8;
+    (r.flags||[]).forEach(f=>{const fl=doc.splitTextToSize(f.text||'',colW-20);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(...({green:[74,138,106],amber:[154,112,48],red:[160,64,48]}[f.type]||navy));doc.text(icons2[f.type]||'',xOff,cy);doc.setFont('helvetica','normal');doc.setTextColor(...navy);doc.text(fl,xOff+16,cy);cy+=fl.length*11+4;});
+    cy+=6;doc.setFontSize(9);doc.setFont('helvetica','italic');doc.setTextColor(...navy);const bl=doc.splitTextToSize(r.bottom_line||'',colW-10);doc.text(bl,xOff,cy);return cy+bl.length*13;
+  }
+  const endA=col(compareResultA,'DOCUMENT A',margin);
+  const endB=col(compareResultB,'DOCUMENT B',margin+colW+16);
+  p.setY(Math.max(endA,endB)+20);
+  doc.setDrawColor(220,215,205);doc.setLineWidth(0.5);doc.line(margin+colW+8,110,margin+colW+8,p.y());
+  footer();doc.save('saint-monte-comparison.pdf');
+}
+
+// ── RESET ──
+function resetAll(){
+  document.getElementById('doc-input').value='';
+  document.getElementById('char-count').textContent='0 characters';
+  ['result-card','risk-banner','fair-banner','followup-card','email-card','error-card'].forEach(id=>document.getElementById(id).classList.remove('visible'));
+  document.getElementById('memory-insight').classList.remove('visible');
+  chatHistory=[];documentContext='';lastResult=null;emailText='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetCompare(){
+  document.getElementById('compare-results').classList.remove('visible');
+  document.getElementById('doc-a').value='';document.getElementById('doc-b').value='';
+  updateCount('a');updateCount('b');
+  compareResultA=null;compareResultB=null;compareVerdict='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
