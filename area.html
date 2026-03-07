@@ -172,6 +172,46 @@
 
     @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 
+    /* MODE TABS */
+    .mode-tabs{display:flex;gap:0;margin-bottom:1.5rem;background:#fff;border:1px solid var(--border);border-radius:0.7rem;padding:0.3rem;width:fit-content}
+    .mode-tab{background:none;border:none;padding:0.55rem 1.2rem;border-radius:0.5rem;font-family:'DM Sans',sans-serif;font-size:0.65rem;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:0.5rem}
+    .mode-tab.active{background:var(--navy);color:#fff}
+    .shortlist-badge{background:var(--gold);color:#fff;border-radius:2rem;padding:0.1rem 0.45rem;font-size:0.55rem;font-weight:700}
+    /* COMPARE INPUTS */
+    .compare-inputs-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;margin-bottom:1rem}
+    .vs-divider{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-style:italic;color:var(--muted);text-align:center}
+    .area-badge{padding:0.25rem 0.65rem;border-radius:2rem;font-size:0.6rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase}
+    .area-badge.a{background:rgba(27,42,74,0.1);color:var(--navy)}
+    .area-badge.b{background:rgba(184,151,90,0.15);color:#8A6A20}
+    .compare-go-btn{width:100%;justify-content:center;margin-bottom:1rem;margin-top:0}
+    /* COMPARE RESULTS */
+    .compare-areas-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+    .compare-area-card{background:#fff;border:1px solid var(--border);border-radius:1rem;padding:1.5rem;box-shadow:var(--shadow)}
+    .compare-area-card.winner{border-color:var(--gold);box-shadow:0 8px 30px rgba(184,151,90,0.15)}
+    .compare-area-header{display:flex;align-items:center;gap:0.7rem;margin-bottom:1rem}
+    .compare-area-name{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:400;color:var(--navy)}
+    .compare-scores-row{display:flex;gap:0.5rem;margin-bottom:1rem}
+    .mini-compare-score{flex:1;text-align:center;background:var(--warm);border-radius:0.5rem;padding:0.6rem 0.3rem}
+    .mcr-num{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;color:var(--navy);line-height:1}
+    .mcr-label{font-size:0.5rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-top:0.2rem}
+    .compare-area-verdict{font-size:0.75rem;color:var(--muted);line-height:1.65;margin-bottom:0.8rem;font-style:italic}
+    .compare-area-flags{display:flex;flex-direction:column;gap:0.4rem}
+    .compare-verdict-card{background:var(--navy);border-radius:1rem;padding:2rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+    .compare-verdict-label{font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:0.5rem}
+    .compare-verdict-winner{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;color:var(--gold);margin-bottom:0.8rem;font-style:italic}
+    .compare-verdict-body{font-size:0.82rem;color:rgba(255,255,255,0.85);line-height:1.8}
+    /* SHORTLIST */
+    .shortlist-empty{text-align:center;padding:3rem 1rem}
+    .shortlist-item{background:#fff;border:1px solid var(--border);border-radius:0.8rem;padding:1rem 1.2rem;margin-bottom:0.7rem;display:flex;align-items:center;gap:1rem}
+    .shortlist-item-rank{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--sand);width:28px;flex-shrink:0}
+    .shortlist-item-name{flex:1;font-size:0.85rem;font-weight:500;color:var(--navy)}
+    .shortlist-item-scores{display:flex;gap:0.4rem}
+    .shortlist-item-remove{background:none;border:1px solid var(--border);border-radius:0.4rem;padding:0.25rem 0.6rem;font-size:0.6rem;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+    .shortlist-item-remove:hover{border-color:var(--red);color:var(--red)}
+    .shortlist-add-btn{background:transparent;border:1.5px solid var(--navy);color:var(--navy);padding:0.6rem 1.4rem;border-radius:0.5rem;font-family:'DM Sans',sans-serif;font-size:0.65rem;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:all 0.25s}
+    .shortlist-add-btn:hover{background:var(--navy);color:#fff}
+    .shortlist-add-btn.added{background:var(--sage);border-color:var(--sage);color:#fff;cursor:default}
+
     @media(max-width:768px){
       nav{padding:1.1rem 1.2rem}
       .nav-links{display:none}
@@ -180,6 +220,11 @@
       .intel-grid{grid-template-columns:1fr}
       .intel-card.full{grid-column:auto}
       .search-row{flex-direction:column}
+      .compare-inputs-grid{grid-template-columns:1fr;gap:0.5rem}
+      .vs-divider{display:none}
+      .compare-areas-grid{grid-template-columns:1fr}
+      .mode-tabs{width:100%}
+      .mode-tab{flex:1;justify-content:center}
     }
   </style>
 </head>
@@ -202,53 +247,147 @@
 <main>
   <div class="page-header">
     <div class="page-eyebrow"><span class="eyebrow-dot"></span>Area Intelligence</div>
-    <h1 class="page-title">Is this area<br><em>worth your time?</em></h1>
-    <p class="page-sub" id="page-sub">Type any UK postcode, borough, or neighbourhood. I will tell you the price trajectory, who lives there, what is being built, whether it is worth renting, buying, or avoiding — and whether you can actually afford it.</p>
+    <h1 class="page-title" id="page-title">Is this area<br><em>worth your time?</em></h1>
+    <p class="page-sub" id="page-sub">Type any UK postcode, borough, or neighbourhood. I will tell you price trajectory, who lives there, what is being built — and whether you can afford it.</p>
   </div>
 
   <!-- PERSONAL CONTEXT BANNER -->
   <div class="personal-banner" id="personal-banner">
     <span>📍</span>
-    <span>Showing results personalised for <strong id="pb-name">you</strong></span>
+    <span>Personalised for <strong id="pb-name">you</strong></span>
     <span class="pb-dot"></span>
     <span>Income: <strong id="pb-income">—</strong></span>
     <span class="pb-dot"></span>
     <span>Target: <strong id="pb-area">—</strong></span>
   </div>
 
-  <!-- SEARCH -->
-  <div class="search-card">
-    <label class="search-label">Where are you looking?</label>
-    <div class="search-row">
-      <input type="text" class="search-input" id="area-input" placeholder="e.g. Hackney, SE15, Brixton, Manchester City Centre..." autocomplete="off" onkeypress="handleKey(event)"/>
-      <button class="search-btn" id="search-btn" onclick="handleSearch()">
-        <span class="btn-spinner" id="btn-spinner"></span>
-        <span id="btn-text">Analyse Area</span>
-      </button>
-    </div>
-    <div class="suggestions">
-      <span class="suggestions-label">Popular searches</span>
-      <div class="suggestion-pills">
-        <div class="suggestion-pill" onclick="loadSuggestion('Hackney, London')">Hackney</div>
-        <div class="suggestion-pill" onclick="loadSuggestion('Peckham, London')">Peckham</div>
-        <div class="suggestion-pill" onclick="loadSuggestion('Elephant and Castle, London')">Elephant & Castle</div>
-        <div class="suggestion-pill" onclick="loadSuggestion('Manchester City Centre')">Manchester City Centre</div>
-        <div class="suggestion-pill" onclick="loadSuggestion('Digbeth, Birmingham')">Digbeth, Birmingham</div>
-        <div class="suggestion-pill" onclick="loadSuggestion('Leith, Edinburgh')">Leith, Edinburgh</div>
-        <div class="suggestion-pill" onclick="loadSuggestion('Tooting, London')">Tooting</div>
-        <div class="suggestion-pill" onclick="loadSuggestion('Salford, Greater Manchester')">Salford</div>
+  <!-- MODE TABS -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tab-single" onclick="setAreaMode('single')">Single Area</button>
+    <button class="mode-tab" id="tab-compare" onclick="setAreaMode('compare')">Area vs Area</button>
+    <button class="mode-tab" id="tab-shortlist" onclick="setAreaMode('shortlist')">My Shortlist <span class="shortlist-badge" id="shortlist-badge" style="display:none">0</span></button>
+  </div>
+
+  <!-- ── SINGLE MODE ── -->
+  <div id="mode-single">
+    <div class="search-card">
+      <label class="search-label">Where are you looking?</label>
+      <div class="search-row">
+        <input type="text" class="search-input" id="area-input" placeholder="e.g. Hackney, SE15, Brixton, Manchester City Centre..." autocomplete="off" onkeypress="handleKey(event)"/>
+        <button class="search-btn" id="search-btn" onclick="handleSearch()">
+          <span class="btn-spinner" id="btn-spinner"></span>
+          <span id="btn-text">Analyse Area</span>
+        </button>
       </div>
+      <div class="suggestions">
+        <span class="suggestions-label">Popular searches</span>
+        <div class="suggestion-pills">
+          <div class="suggestion-pill" onclick="loadSuggestion('Hackney, London')">Hackney</div>
+          <div class="suggestion-pill" onclick="loadSuggestion('Peckham, London')">Peckham</div>
+          <div class="suggestion-pill" onclick="loadSuggestion('Elephant and Castle, London')">Elephant & Castle</div>
+          <div class="suggestion-pill" onclick="loadSuggestion('Manchester City Centre')">Manchester City Centre</div>
+          <div class="suggestion-pill" onclick="loadSuggestion('Digbeth, Birmingham')">Digbeth, Birmingham</div>
+          <div class="suggestion-pill" onclick="loadSuggestion('Leith, Edinburgh')">Leith, Edinburgh</div>
+          <div class="suggestion-pill" onclick="loadSuggestion('Tooting, London')">Tooting</div>
+          <div class="suggestion-pill" onclick="loadSuggestion('Salford, Greater Manchester')">Salford</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-card" id="error-card"></div>
+    <div class="loading-state" id="loading-state">
+      <div class="loading-icon">🗺️</div>
+      <div class="loading-title" id="loading-title">Researching the area...</div>
+      <div class="loading-sub">Price history. Development plans. Who is moving in. What is being built. Whether it is worth your money.</div>
+      <div class="loading-bar"><div class="loading-bar-fill"></div></div>
     </div>
   </div>
 
-  <div class="error-card" id="error-card"></div>
+  <!-- ── COMPARE MODE ── -->
+  <div id="mode-compare" style="display:none">
+    <div class="compare-inputs-grid">
+      <div class="search-card" style="margin-bottom:0">
+        <label class="search-label"><span class="area-badge a">Area A</span></label>
+        <div class="search-row">
+          <input type="text" class="search-input" id="compare-input-a" placeholder="e.g. Peckham, London" autocomplete="off"/>
+        </div>
+      </div>
+      <div class="vs-divider">vs</div>
+      <div class="search-card" style="margin-bottom:0">
+        <label class="search-label"><span class="area-badge b">Area B</span></label>
+        <div class="search-row">
+          <input type="text" class="search-input" id="compare-input-b" placeholder="e.g. Lewisham, London" autocomplete="off"/>
+        </div>
+      </div>
+    </div>
+    <button class="search-btn compare-go-btn" id="compare-go-btn" onclick="handleCompareAreas()">
+      <span class="btn-spinner" id="compare-go-spinner"></span>
+      <span id="compare-go-text">Tell Me Which Is Better</span>
+    </button>
+    <div class="error-card" id="compare-error-card"></div>
+    <div class="loading-state" id="compare-loading-state" style="display:none">
+      <div class="loading-icon">⚖️</div>
+      <div class="loading-title">Reading both areas...</div>
+      <div class="loading-sub">I am researching both areas in parallel and will tell you which one is right for you.</div>
+      <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+    </div>
+    <!-- Compare results -->
+    <div id="compare-results-section" style="display:none">
+      <div class="compare-areas-grid">
+        <div class="compare-area-card" id="compare-card-a">
+          <div class="compare-area-header"><span class="area-badge a">Area A</span><span class="compare-area-name" id="cname-a">—</span></div>
+          <div class="compare-scores-row">
+            <div class="mini-compare-score"><div class="mcr-num" id="clive-a">—</div><div class="mcr-label">Liveability</div></div>
+            <div class="mini-compare-score"><div class="mcr-num" id="cinv-a">—</div><div class="mcr-label">Investment</div></div>
+            <div class="mini-compare-score"><div class="mcr-num" id="cgen-a">—</div><div class="mcr-label">Momentum</div></div>
+          </div>
+          <div class="compare-area-verdict" id="cverdict-a">—</div>
+          <div class="compare-area-flags" id="cflags-a"></div>
+        </div>
+        <div class="compare-area-card" id="compare-card-b">
+          <div class="compare-area-header"><span class="area-badge b">Area B</span><span class="compare-area-name" id="cname-b">—</span></div>
+          <div class="compare-scores-row">
+            <div class="mini-compare-score"><div class="mcr-num" id="clive-b">—</div><div class="mcr-label">Liveability</div></div>
+            <div class="mini-compare-score"><div class="mcr-num" id="cinv-b">—</div><div class="mcr-label">Investment</div></div>
+            <div class="mini-compare-score"><div class="mcr-num" id="cgen-b">—</div><div class="mcr-label">Momentum</div></div>
+          </div>
+          <div class="compare-area-verdict" id="cverdict-b">—</div>
+          <div class="compare-area-flags" id="cflags-b"></div>
+        </div>
+      </div>
+      <div class="compare-verdict-card" id="compare-verdict-card">
+        <div class="compare-verdict-label">My Verdict</div>
+        <div class="compare-verdict-winner" id="compare-verdict-winner">—</div>
+        <div class="compare-verdict-body" id="compare-verdict-body">—</div>
+      </div>
+      <div class="reset-row"><button class="reset-btn" onclick="resetCompare()">Compare different areas</button></div>
+    </div>
+  </div>
 
-  <!-- LOADING -->
-  <div class="loading-state" id="loading-state">
-    <div class="loading-icon">🗺️</div>
-    <div class="loading-title" id="loading-title">Researching the area...</div>
-    <div class="loading-sub">Price history. Development plans. Who is moving in. What is being built. Whether it is worth your money.</div>
-    <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+  <!-- ── SHORTLIST MODE ── -->
+  <div id="mode-shortlist" style="display:none">
+    <div class="shortlist-empty" id="shortlist-empty">
+      <div class="loading-icon">📋</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;color:var(--navy);margin-bottom:0.5rem;font-style:italic">Your shortlist is empty.</div>
+      <div style="font-size:0.78rem;color:var(--muted);line-height:1.7;max-width:340px;margin:0 auto">Search an area and click <strong>Add to Shortlist</strong> after the analysis. I will save it here and rank all your shortlisted areas when you are ready.</div>
+    </div>
+    <div id="shortlist-list" style="display:none">
+      <div id="shortlist-items"></div>
+      <button class="search-btn compare-go-btn" id="rank-btn" onclick="rankShortlist()">
+        <span class="btn-spinner" id="rank-spinner"></span>
+        <span id="rank-btn-text">Rank My Shortlist for Me</span>
+      </button>
+      <div class="loading-state" id="rank-loading" style="display:none">
+        <div class="loading-icon">🏆</div>
+        <div class="loading-title">Ranking your shortlist...</div>
+        <div class="loading-sub">I am comparing every area you have saved and producing a personal recommendation.</div>
+        <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+      </div>
+      <div class="compare-verdict-card" id="rank-result-card" style="display:none">
+        <div class="compare-verdict-label">My Ranking</div>
+        <div class="compare-verdict-body" id="rank-result-body">—</div>
+      </div>
+    </div>
   </div>
 
   <!-- VERDICT BANNER -->
@@ -338,6 +477,7 @@
 
   <div class="reset-row" id="reset-row" style="display:none">
     <button class="reset-btn" onclick="resetSearch()">Search another area</button>
+    <button class="shortlist-add-btn" id="shortlist-add-btn" onclick="addToShortlist()">+ Add to Shortlist</button>
   </div>
 
   <!-- HISTORY (signed in only) -->
@@ -372,6 +512,7 @@ auth.onAuthStateChanged(async user=>{
       userProfile=snap.data().profile;
       populatePersonalBanner();
       await loadAreaHistory();
+      await loadShortlist();
       renderHistory();
     }
     const name=(userProfile&&userProfile.name)||user.displayName||'';
@@ -420,9 +561,169 @@ function renderHistory(){
     </div>`).join('');
 }
 
-// ── SEARCH ──
-function loadSuggestion(area){document.getElementById('area-input').value=area;handleSearch();}
-function handleKey(e){if(e.key==='Enter')handleSearch();}
+// ── MODE ──
+let currentAreaMode='single';
+let shortlist=[];
+function setAreaMode(mode){
+  currentAreaMode=mode;
+  ['single','compare','shortlist'].forEach(m=>{
+    document.getElementById('mode-'+m).style.display=m===mode?'block':'none';
+    document.getElementById('tab-'+m).classList.toggle('active',m===mode);
+  });
+  if(mode==='shortlist')renderShortlist();
+}
+
+// ── SHORTLIST ──
+async function loadShortlist(){
+  if(!currentUser)return;
+  const snap=await db.collection('users').doc(currentUser.uid).collection('shortlist').orderBy('date','desc').get();
+  shortlist=snap.docs.map(d=>({id:d.id,...d.data()}));
+  updateShortlistBadge();
+}
+
+function updateShortlistBadge(){
+  const badge=document.getElementById('shortlist-badge');
+  if(shortlist.length>0){badge.style.display='inline';badge.textContent=shortlist.length;}
+  else badge.style.display='none';
+}
+
+async function addToShortlist(){
+  if(!lastResult)return;
+  if(!currentUser){alert('Sign in to save areas to your shortlist.');return;}
+  const btn=document.getElementById('shortlist-add-btn');
+  const entry={area:lastResult.area_name||lastArea,date:new Date().toISOString(),liveability_score:lastResult.liveability_score,investment_score:lastResult.investment_score,gentrification_score:lastResult.gentrification_score,verdict:lastResult.verdict||''};
+  const ref=await db.collection('users').doc(currentUser.uid).collection('shortlist').add(entry);
+  shortlist.unshift({id:ref.id,...entry});
+  updateShortlistBadge();
+  btn.textContent='Added ✓';btn.classList.add('added');
+}
+
+async function removeFromShortlist(id){
+  if(!currentUser)return;
+  await db.collection('users').doc(currentUser.uid).collection('shortlist').doc(id).delete();
+  shortlist=shortlist.filter(s=>s.id!==id);
+  updateShortlistBadge();
+  renderShortlist();
+}
+
+function renderShortlist(){
+  const sc=s=>s>=70?'#4A8A6A':s>=45?'#9A7030':'#A04030';
+  if(!shortlist.length){
+    document.getElementById('shortlist-empty').style.display='block';
+    document.getElementById('shortlist-list').style.display='none';
+    return;
+  }
+  document.getElementById('shortlist-empty').style.display='none';
+  document.getElementById('shortlist-list').style.display='block';
+  document.getElementById('rank-result-card').style.display='none';
+  document.getElementById('shortlist-items').innerHTML=shortlist.map((s,i)=>`
+    <div class="shortlist-item">
+      <div class="shortlist-item-rank">${i+1}</div>
+      <div class="shortlist-item-name">${s.area}</div>
+      <div class="shortlist-item-scores">
+        <span class="mini-badge" style="background:rgba(27,42,74,0.06);color:${sc(s.liveability_score||50)};padding:0.2rem 0.55rem;border-radius:2rem;font-size:0.6rem;font-weight:500">Live ${s.liveability_score||'—'}</span>
+        <span class="mini-badge" style="background:rgba(27,42,74,0.06);color:${sc(s.investment_score||50)};padding:0.2rem 0.55rem;border-radius:2rem;font-size:0.6rem;font-weight:500">Inv ${s.investment_score||'—'}</span>
+      </div>
+      <button class="shortlist-item-remove" onclick="removeFromShortlist('${s.id}')">Remove</button>
+    </div>`).join('');
+}
+
+async function rankShortlist(){
+  if(!shortlist.length)return;
+  const btn=document.getElementById('rank-btn');
+  btn.disabled=true;document.getElementById('rank-spinner').style.display='block';
+  document.getElementById('rank-btn-text').textContent='Ranking...';
+  document.getElementById('rank-loading').style.display='block';
+  document.getElementById('rank-result-card').style.display='none';
+  const areaList=shortlist.map((s,i)=>`${i+1}. ${s.area} — Liveability: ${s.liveability_score||'?'}, Investment: ${s.investment_score||'?'}, Momentum: ${s.gentrification_score||'?'}. Verdict: ${s.verdict||'No verdict saved.'}`).join('\n');
+  const profile=buildProfile();
+  const prompt=`My client has shortlisted these UK areas and I need to rank them personally for them:\n\n${areaList}\n${profile?'\n'+profile:''}\n\nGive a definitive ranked recommendation. Be direct. Tell them which is the best choice for their specific situation and why, working through each area. End with a clear single recommendation. 3-5 paragraphs.`;
+  try{
+    const res=await fetch('https://saintmonte.oliccerv.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const text=data.content&&data.content[0]?data.content[0].text||'':'Could not generate ranking.';
+    document.getElementById('rank-loading').style.display='none';
+    document.getElementById('rank-result-card').style.display='block';
+    document.getElementById('rank-result-body').textContent=text;
+    document.getElementById('rank-result-card').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    document.getElementById('rank-loading').style.display='none';
+    alert('Something went wrong. Please try again.');
+  }
+  btn.disabled=false;document.getElementById('rank-spinner').style.display='none';
+  document.getElementById('rank-btn-text').textContent='Rank My Shortlist for Me';
+}
+
+// ── COMPARE AREAS ──
+async function handleCompareAreas(){
+  const areaA=document.getElementById('compare-input-a').value.trim();
+  const areaB=document.getElementById('compare-input-b').value.trim();
+  if(!areaA||!areaB){document.getElementById('compare-error-card').textContent='Please enter both areas.';document.getElementById('compare-error-card').classList.add('visible');return;}
+  document.getElementById('compare-error-card').classList.remove('visible');
+  document.getElementById('compare-results-section').style.display='none';
+  const btn=document.getElementById('compare-go-btn');
+  btn.disabled=true;document.getElementById('compare-go-spinner').style.display='block';
+  document.getElementById('compare-go-text').textContent='Researching both areas...';
+  document.getElementById('compare-loading-state').style.display='block';
+  const profile=buildProfile();
+  const promptA=`Tell me everything about this UK area for someone considering renting or buying there: "${areaA}"${profile?'\n'+profile:''}`;
+  const promptB=`Tell me everything about this UK area for someone considering renting or buying there: "${areaB}"${profile?'\n'+profile:''}`;
+  try{
+    const [resA,resB]=await Promise.all([
+      fetch('https://saintmonte.oliccerv.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:1800,system:getAreaSystem(),messages:[{role:'user',content:promptA}]})}),
+      fetch('https://saintmonte.oliccerv.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:1800,system:getAreaSystem(),messages:[{role:'user',content:promptB}]})})
+    ]);
+    const dataA=await resA.json(),dataB=await resB.json();
+    const rA=extractJSON(dataA.content.map(b=>b.text||'').join(''));
+    const rB=extractJSON(dataB.content.map(b=>b.text||'').join(''));
+    // Get verdict
+    const name=userProfile&&userProfile.name?userProfile.name:'you';
+    const verdictRes=await fetch('https://saintmonte.oliccerv.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:400,messages:[{role:'user',content:`You are Saint-Monté. Compare these two UK areas for ${name}:\n\n${rA.area_name}: Liveability ${rA.liveability_score}, Investment ${rA.investment_score}, Momentum ${rA.gentrification_score}. ${rA.verdict}\n\n${rB.area_name}: Liveability ${rB.liveability_score}, Investment ${rB.investment_score}, Momentum ${rB.gentrification_score}. ${rB.verdict}\n\nClient profile: ${profile||'No profile available.'}\n\nGive a 3-4 sentence personal verdict. Name the winner clearly and state why. Be direct.`}]})});
+    const vData=await verdictRes.json();
+    const verdict=vData.content&&vData.content[0]?vData.content[0].text||'':'';
+    document.getElementById('compare-loading-state').style.display='none';
+    renderCompareAreas(rA,rB,verdict);
+    document.getElementById('compare-results-section').style.display='block';
+    document.getElementById('compare-results-section').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    document.getElementById('compare-loading-state').style.display='none';
+    document.getElementById('compare-error-card').textContent='Something went wrong. Please try again. ('+e.message+')';
+    document.getElementById('compare-error-card').classList.add('visible');
+    console.error(e);
+  }
+  btn.disabled=false;document.getElementById('compare-go-spinner').style.display='none';
+  document.getElementById('compare-go-text').textContent='Tell Me Which Is Better';
+}
+
+function renderCompareAreas(rA,rB,verdict){
+  const sc=s=>s>=70?'#4A8A6A':s>=45?'#9A7030':'#A04030';
+  const winnerA=(rA.liveability_score+rA.investment_score)>=(rB.liveability_score+rB.investment_score);
+  function fillCard(suffix,r){
+    document.getElementById('cname-'+suffix).textContent=r.area_name||'';
+    document.getElementById('clive-'+suffix).textContent=r.liveability_score||'—';
+    document.getElementById('clive-'+suffix).style.color=sc(r.liveability_score||50);
+    document.getElementById('cinv-'+suffix).textContent=r.investment_score||'—';
+    document.getElementById('cinv-'+suffix).style.color=sc(r.investment_score||50);
+    document.getElementById('cgen-'+suffix).textContent=r.gentrification_score||'—';
+    document.getElementById('cgen-'+suffix).style.color=sc(r.gentrification_score||50);
+    document.getElementById('cverdict-'+suffix).textContent=r.verdict||'';
+    const flags=[...(r.green_flags||[]).slice(0,2).map(f=>({type:'green',text:f.text||f})),...(r.red_flags||[]).slice(0,2).map(f=>({type:'red',text:f.text||f}))];
+    document.getElementById('cflags-'+suffix).innerHTML=flags.map(f=>`<div class="flag-item flag-${f.type}" style="margin-bottom:0.35rem;padding:0.4rem 0.6rem;font-size:0.7rem"><span class="flag-icon">${f.type==='green'?'✓':'✕'}</span><span>${f.text}</span></div>`).join('');
+    document.getElementById('compare-card-'+suffix).classList.toggle('winner',(suffix==='a'&&winnerA)||(suffix==='b'&&!winnerA));
+  }
+  fillCard('a',rA);fillCard('b',rB);
+  document.getElementById('compare-verdict-winner').textContent=(winnerA?rA.area_name:rB.area_name)+' is the stronger choice.';
+  document.getElementById('compare-verdict-body').textContent=verdict;
+}
+
+function resetCompare(){
+  document.getElementById('compare-input-a').value='';
+  document.getElementById('compare-input-b').value='';
+  document.getElementById('compare-results-section').style.display='none';
+  document.getElementById('compare-error-card').classList.remove('visible');
+}
+
+
 
 function buildProfile(){
   if(!userProfile)return'';
@@ -462,6 +763,9 @@ async function handleSearch(){
     lastResult=result;lastArea=area;
     setLoading(false);
     renderResults(result);
+    // Reset shortlist button
+    const sab=document.getElementById('shortlist-add-btn');
+    if(sab){sab.textContent='+ Add to Shortlist';sab.classList.remove('added');}
     if(currentUser&&userProfile)await saveAreaSearch(result.area_name||area,result);
   }catch(e){
     setLoading(false);

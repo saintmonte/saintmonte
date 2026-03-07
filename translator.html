@@ -335,7 +335,47 @@
       #app-nav{padding:0 1.2rem}.advisor-wrap,.history-wrap,.journey-wrap{padding:2rem 1.2rem 5rem}
       .compare-grid,.compare-results-grid,.scores-row,.stat-grid{grid-template-columns:1fr}
       .input-footer{flex-direction:column;align-items:stretch}.translate-btn{justify-content:center}
+      .modal-options{grid-template-columns:1fr 1fr}
     }
+    /* DOC MANAGEMENT */
+    .history-controls{margin-bottom:1.5rem;background:#fff;border:1px solid var(--border);border-radius:1rem;padding:1.2rem 1.5rem}
+    .memory-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .memory-toggle-title{font-size:0.82rem;font-weight:500;color:var(--navy);margin-bottom:0.2rem}
+    .memory-toggle-sub{font-size:0.68rem;color:var(--muted);line-height:1.5}
+    .memory-master-btn{display:flex;align-items:center;gap:0.6rem;background:none;border:none;cursor:pointer;padding:0.3rem;flex-shrink:0}
+    .toggle-track{width:40px;height:22px;border-radius:11px;background:var(--sand);display:flex;align-items:center;padding:2px;transition:background 0.25s;flex-shrink:0}
+    .memory-master-btn.on .toggle-track{background:var(--navy)}
+    .toggle-thumb{width:18px;height:18px;border-radius:50%;background:#fff;transition:transform 0.25s;box-shadow:0 1px 4px rgba(0,0,0,0.15)}
+    .memory-master-btn.on .toggle-thumb{transform:translateX(18px)}
+    .toggle-label{font-size:0.65rem;font-weight:500;color:var(--navy);letter-spacing:0.1em;text-transform:uppercase;width:24px}
+    .doc-disabled{opacity:0.45}
+    .doc-actions{display:flex;gap:0.5rem;margin-top:0.8rem;flex-wrap:wrap}
+    .doc-action-btn{padding:0.3rem 0.75rem;border-radius:0.4rem;font-size:0.62rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border:1px solid var(--border);background:var(--warm);color:var(--muted);transition:all 0.2s;font-family:'DM Sans',sans-serif}
+    .doc-toggle-btn.enabled{background:rgba(27,42,74,0.06);color:var(--navy);border-color:rgba(27,42,74,0.15)}
+    .doc-toggle-btn:hover{border-color:var(--gold);color:var(--gold)}
+    .doc-delete-btn:hover{background:rgba(192,97,74,0.08);border-color:var(--red);color:var(--red)}
+    /* PROFILE MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(27,42,74,0.5);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity 0.3s}
+    .modal-overlay.open{opacity:1;pointer-events:all}
+    .modal-card{background:var(--cream);border-radius:1.2rem;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(27,42,74,0.2);transform:translateY(20px);transition:transform 0.3s}
+    .modal-overlay.open .modal-card{transform:translateY(0)}
+    .modal-header{padding:1.5rem 1.8rem 0;display:flex;justify-content:space-between;align-items:center}
+    .modal-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:400;color:var(--navy)}
+    .modal-close{background:none;border:none;font-size:1.1rem;color:var(--muted);cursor:pointer;padding:0.2rem;line-height:1;transition:color 0.2s}
+    .modal-close:hover{color:var(--navy)}
+    .modal-body{padding:1.5rem 1.8rem 2rem;display:flex;flex-direction:column;gap:1.2rem}
+    .modal-field{display:flex;flex-direction:column;gap:0.4rem}
+    .modal-label{font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--navy);font-weight:500}
+    .modal-input{background:var(--warm);border:1.5px solid var(--border);border-radius:0.6rem;padding:0.8rem 1rem;font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:300;color:var(--navy);outline:none;transition:border-color 0.25s;width:100%}
+    .modal-input:focus{border-color:var(--navy);background:#fff}
+    .modal-options{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}
+    .modal-option{background:#fff;border:1.5px solid var(--border);border-radius:0.6rem;padding:0.65rem 0.9rem;font-size:0.75rem;color:var(--muted);cursor:pointer;transition:all 0.2s;text-align:center}
+    .modal-option:hover{border-color:var(--navy);color:var(--navy)}
+    .modal-option.selected{border-color:var(--navy);background:var(--navy);color:#fff}
+    .modal-error{font-size:0.72rem;color:var(--red);min-height:1rem}
+    .modal-save-btn{background:var(--navy);color:#fff;border:none;border-radius:0.6rem;padding:0.9rem;font-family:'DM Sans',sans-serif;font-size:0.7rem;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;cursor:pointer;transition:background 0.25s;display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%}
+    .modal-save-btn:hover{background:var(--gold)}
+    .modal-save-btn:disabled{background:#c0b8ad;cursor:not-allowed}
   </style>
 </head>
 <body>
@@ -440,6 +480,7 @@
     <img class="nav-avatar" id="nav-avatar" src="" alt="" style="display:none"/>
     <div class="nav-avatar-placeholder" id="nav-initials">?</div>
     <span class="nav-name" id="nav-name">—</span>
+    <button class="signout-btn" style="margin-right:0.4rem" onclick="openProfileModal()">Edit Profile</button>
     <button class="signout-btn" onclick="signOut()">Sign out</button>
   </div>
 </nav>
@@ -665,6 +706,48 @@
     </div>
   </div>
 
+  <!-- PROFILE EDIT MODAL -->
+  <div class="modal-overlay" id="profile-modal" onclick="closeProfileModal(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Edit Your Profile</div>
+        <button class="modal-close" onclick="document.getElementById('profile-modal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-field">
+          <label class="modal-label">Your name</label>
+          <input type="text" class="modal-input" id="edit-name" placeholder="Full name"/>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Monthly take-home income</label>
+          <input type="text" class="modal-input" id="edit-income" placeholder="e.g. £2,400/month"/>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Your situation</label>
+          <div class="modal-options">
+            <div class="modal-option" data-edit-group="situation" data-edit-value="renting" onclick="selectEditOption('situation','renting')">Currently renting</div>
+            <div class="modal-option" data-edit-group="situation" data-edit-value="saving" onclick="selectEditOption('situation','saving')">Saving for a deposit</div>
+            <div class="modal-option" data-edit-group="situation" data-edit-value="buying" onclick="selectEditOption('situation','buying')">Ready to buy</div>
+            <div class="modal-option" data-edit-group="situation" data-edit-value="owner" onclick="selectEditOption('situation','owner')">Already an owner</div>
+          </div>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Target area</label>
+          <input type="text" class="modal-input" id="edit-area" placeholder="e.g. East London, Manchester"/>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Deposit saved</label>
+          <input type="text" class="modal-input" id="edit-deposit" placeholder="e.g. £8,000"/>
+        </div>
+        <div class="modal-error" id="modal-error"></div>
+        <button class="modal-save-btn" id="modal-save-btn" onclick="saveProfile()">
+          <span id="modal-save-text">Save Changes</span>
+          <span class="btn-spinner" id="modal-spinner" style="display:none"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
 </div><!-- end app-content -->
 
 <script>
@@ -715,6 +798,53 @@ function signInWithGoogle(){
 }
 
 function signOut(){auth.signOut();}
+
+// ── PROFILE EDIT ──
+let editData={};
+function openProfileModal(){
+  if(!userProfile)return;
+  editData={...userProfile};
+  document.getElementById('edit-name').value=userProfile.name||'';
+  document.getElementById('edit-income').value=userProfile.income||'';
+  document.getElementById('edit-area').value=userProfile.area||'';
+  document.getElementById('edit-deposit').value=userProfile.deposit||'';
+  document.querySelectorAll('[data-edit-group="situation"]').forEach(el=>{
+    el.classList.toggle('selected',el.dataset.editValue===userProfile.situation);
+  });
+  document.getElementById('modal-error').textContent='';
+  document.getElementById('profile-modal').classList.add('open');
+}
+function closeProfileModal(e){
+  if(e.target===document.getElementById('profile-modal'))document.getElementById('profile-modal').classList.remove('open');
+}
+function selectEditOption(group,value){
+  document.querySelectorAll(`[data-edit-group="${group}"]`).forEach(el=>el.classList.remove('selected'));
+  document.querySelector(`[data-edit-group="${group}"][data-edit-value="${value}"]`).classList.add('selected');
+  editData[group]=value;
+}
+async function saveProfile(){
+  const name=document.getElementById('edit-name').value.trim();
+  if(!name){document.getElementById('modal-error').textContent='Please enter your name.';return;}
+  editData.name=name;
+  editData.income=document.getElementById('edit-income').value.trim();
+  editData.area=document.getElementById('edit-area').value.trim();
+  editData.deposit=document.getElementById('edit-deposit').value.trim();
+  document.getElementById('modal-save-text').textContent='Saving...';
+  document.getElementById('modal-spinner').style.display='inline-block';
+  document.getElementById('modal-save-btn').disabled=true;
+  userProfile={...userProfile,...editData};
+  await db.collection('users').doc(currentUser.uid).set({profile:userProfile},{merge:true});
+  populateNav();
+  populateContextBanner();
+  renderJourney();
+  document.getElementById('modal-save-text').textContent='Saved ✓';
+  setTimeout(()=>{
+    document.getElementById('profile-modal').classList.remove('open');
+    document.getElementById('modal-save-text').textContent='Save Changes';
+    document.getElementById('modal-spinner').style.display='none';
+    document.getElementById('modal-save-btn').disabled=false;
+  },900);
+}
 
 // ── ONBOARDING ──
 let obData={name:'',income:'',situation:'',area:'',deposit:''};
@@ -826,7 +956,9 @@ async function saveDoc(result,docName){
 // ── MEMORY CONTEXT ──
 function buildMemoryContext(){
   if(!userDocs||userDocs.length===0)return'';
-  const recent=userDocs.slice(0,3);
+  if(userProfile&&userProfile.memoryEnabled===false)return'';
+  const recent=userDocs.filter(d=>d.enabled!==false).slice(0,3);
+  if(!recent.length)return'';
   const lines=recent.map(d=>{
     const flags=(d.flags||[]).filter(f=>f.type==='red').slice(0,1).map(f=>f.text).join(', ');
     return `- ${d.name} (${new Date(d.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}): Risk ${d.risk_score}/100, Fairness ${d.fairness_score}/100. ${flags?'Key concern: '+flags:''}`;
@@ -1130,17 +1262,31 @@ function addTyping(){
 // ── HISTORY RENDER ──
 function renderHistory(){
   const container=document.getElementById('history-container');
+  const memOn=userProfile&&userProfile.memoryEnabled!==false;
+  const headerHTML=`<div class="history-controls">
+    <div class="memory-toggle-row">
+      <div class="memory-toggle-info">
+        <div class="memory-toggle-title">Document Memory</div>
+        <div class="memory-toggle-sub">When on, I reference your past documents in every new analysis</div>
+      </div>
+      <button class="memory-master-btn ${memOn?'on':''}" onclick="toggleMemory(${!memOn})" id="memory-master-btn">
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span class="toggle-label">${memOn?'On':'Off'}</span>
+      </button>
+    </div>
+  </div>`;
   if(!userDocs||userDocs.length===0){
-    container.innerHTML=`<div class="history-empty"><div class="history-empty-icon">📂</div><div class="history-empty-title">Nothing here yet.</div><div class="history-empty-sub">The first document you send me will live here. I will remember it and use it to make every future analysis more personal.</div></div>`;
+    container.innerHTML=headerHTML+`<div class="history-empty"><div class="history-empty-icon">📂</div><div class="history-empty-title">Nothing here yet.</div><div class="history-empty-sub">The first document you send me will live here. I will remember it and use it to make every future analysis more personal.</div></div>`;
     return;
   }
   const sc=s=>s<35?'#4A8A6A':s<65?'#9A7030':'#A04030';
   const fc=f=>f>=65?'#4A8A6A':f>=35?'#9A7030':'#A04030';
-  container.innerHTML=`<div class="history-list">${userDocs.map(d=>{
+  const docHTML=userDocs.map(d=>{
     const redCount=(d.flags||[]).filter(f=>f.type==='red').length;
     const amberCount=(d.flags||[]).filter(f=>f.type==='amber').length;
     const greenCount=(d.flags||[]).filter(f=>f.type==='green').length;
-    return`<div class="history-card">
+    const enabled=d.enabled!==false;
+    return`<div class="history-card ${!enabled?'doc-disabled':''}" id="hcard-${d.id}">
       <div class="history-scores">
         <div class="mini-score" style="color:${sc(d.risk_score)};border-color:${sc(d.risk_score)}"><span class="mini-score-num">${d.risk_score}</span><span class="mini-score-label">Risk</span></div>
         <div class="mini-score" style="color:${fc(d.fairness_score)};border-color:${fc(d.fairness_score)}"><span class="mini-score-num">${d.fairness_score}</span><span class="mini-score-label">Fair</span></div>
@@ -1155,9 +1301,42 @@ function renderHistory(){
           ${amberCount?`<span class="hflag hflag-amber">${amberCount} to watch</span>`:''}
           ${greenCount?`<span class="hflag hflag-green">${greenCount} in your favour</span>`:''}
         </div>
+        <div class="doc-actions">
+          <button class="doc-action-btn doc-toggle-btn ${enabled?'enabled':''}" onclick="toggleDoc('${d.id}',${!enabled})">
+            ${enabled?'In memory':'Excluded from memory'}
+          </button>
+          <button class="doc-action-btn doc-delete-btn" onclick="deleteDoc('${d.id}')">Delete</button>
+        </div>
       </div>
     </div>`;
-  }).join('')}</div>`;
+  }).join('');
+  container.innerHTML=headerHTML+`<div class="history-list">${docHTML}</div>`;
+}
+
+async function toggleMemory(enabled){
+  if(!currentUser)return;
+  userProfile.memoryEnabled=enabled;
+  await db.collection('users').doc(currentUser.uid).set({profile:userProfile},{merge:true});
+  renderHistory();
+}
+
+async function toggleDoc(id,enabled){
+  if(!currentUser)return;
+  const idx=userDocs.findIndex(d=>d.id===id);
+  if(idx===-1)return;
+  userDocs[idx].enabled=enabled;
+  await db.collection('users').doc(currentUser.uid).collection('documents').doc(id).update({enabled});
+  renderHistory();
+}
+
+async function deleteDoc(id){
+  if(!currentUser)return;
+  if(!confirm('Remove this document from your history? This cannot be undone.'))return;
+  await db.collection('users').doc(currentUser.uid).collection('documents').doc(id).delete();
+  userDocs=userDocs.filter(d=>d.id!==id);
+  document.getElementById('doc-count').textContent=userDocs.length;
+  document.getElementById('ctx-docs').textContent=userDocs.length;
+  renderHistory();
 }
 
 // ── JOURNEY RENDER ──
