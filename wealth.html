@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Saint-Monté · Wealth Pathway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --cream:#FDFAF4;--warm:#F7F0E3;--sand:#EDE4D3;
+      --navy:#1B2A4A;--gold:#B8975A;--sage:#7A9E87;--red:#C0614A;
+      --muted:#7A7268;--border:rgba(27,42,74,0.1);--shadow:0 8px 40px rgba(27,42,74,0.08);
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--cream);color:var(--navy);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh}
+
+    /* NAV */
+    nav{padding:1.3rem 3rem;display:flex;justify-content:space-between;align-items:center;background:rgba(253,250,244,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+    .nav-left{display:flex;align-items:center;gap:2rem}
+    .nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:400;letter-spacing:0.22em;text-transform:uppercase;color:var(--navy);text-decoration:none}
+    .nav-links{display:flex;gap:0}
+    .nav-link{padding:0.4rem 1rem;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color 0.2s;font-weight:400;border-bottom:2px solid transparent}
+    .nav-link:hover{color:var(--navy)}
+    .nav-link.active{color:var(--navy);border-bottom-color:var(--gold);font-weight:500}
+    .nav-right{display:flex;align-items:center;gap:0.8rem}
+    .nav-user-name{font-size:0.72rem;color:var(--muted)}
+    .nav-tag{font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);font-weight:500}
+
+    /* MAIN */
+    main{max-width:860px;margin:0 auto;padding:4rem 2rem 8rem}
+
+    /* PAGE HEADER */
+    .page-header{margin-bottom:2.5rem;opacity:0;animation:fadeUp 0.8s ease 0.1s forwards}
+    .page-eyebrow{font-size:0.6rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:0.8rem;display:flex;align-items:center;gap:0.6rem}
+    .eyebrow-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:pulse 2.5s ease-in-out infinite;flex-shrink:0}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.6)}}
+    .page-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;line-height:1.1;color:var(--navy);margin-bottom:0.7rem}
+    .page-title em{font-style:italic;color:var(--gold)}
+    .page-sub{font-size:0.85rem;color:var(--muted);line-height:1.75;max-width:520px}
+
+    /* CARDS */
+    .card{background:#fff;border:1px solid var(--border);border-radius:1.2rem;padding:2rem;box-shadow:var(--shadow);margin-bottom:1.2rem}
+    .card-header{margin-bottom:1.5rem}
+    .card-eyebrow{font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:0.4rem}
+    .card-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;color:var(--navy)}
+    .card-sub{font-size:0.72rem;color:var(--muted);line-height:1.6;margin-top:0.25rem}
+
+    /* PROFILE SETUP */
+    .setup-screen{opacity:0;animation:fadeUp 0.8s ease 0.3s forwards}
+    .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+    .field{display:flex;flex-direction:column;gap:0.4rem}
+    .field.full{grid-column:1/-1}
+    .field-label{font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--navy);font-weight:500}
+    .field-input{background:var(--warm);border:1.5px solid var(--border);border-radius:0.6rem;padding:0.8rem 1rem;font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:300;color:var(--navy);outline:none;transition:border-color 0.25s;width:100%}
+    .field-input:focus{border-color:var(--navy);background:#fff}
+    .field-hint{font-size:0.62rem;color:var(--muted)}
+    .option-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0.5rem}
+    .option-btn{background:#fff;border:1.5px solid var(--border);border-radius:0.6rem;padding:0.65rem 0.9rem;font-size:0.75rem;color:var(--muted);cursor:pointer;transition:all 0.2s;text-align:center;font-family:'DM Sans',sans-serif}
+    .option-btn:hover{border-color:var(--navy);color:var(--navy)}
+    .option-btn.selected{border-color:var(--navy);background:var(--navy);color:#fff}
+    .setup-actions{display:flex;justify-content:flex-end;margin-top:1.5rem}
+    .primary-btn{background:var(--navy);color:#fff;border:none;border-radius:0.6rem;padding:0.9rem 2rem;font-family:'DM Sans',sans-serif;font-size:0.68rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:background 0.25s,transform 0.2s;display:flex;align-items:center;gap:0.6rem}
+    .primary-btn:hover{background:var(--gold);transform:translateY(-1px)}
+    .primary-btn:disabled{background:#c0b8ad;cursor:not-allowed;transform:none}
+    .btn-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:none;flex-shrink:0}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .setup-error{font-size:0.72rem;color:var(--red);min-height:1rem;margin-bottom:0.5rem}
+    .edit-profile-link{font-size:0.65rem;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:0.1rem;cursor:pointer;transition:color 0.2s,border-color 0.2s}
+    .edit-profile-link:hover{color:var(--gold);border-color:var(--gold)}
+
+    /* RESULTS */
+    .results-screen{display:none}
+
+    /* PROFILE BANNER */
+    .profile-banner{background:var(--navy);border-radius:1rem;padding:1.5rem 2rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+    .profile-banner-name{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;color:#fff;font-style:italic}
+    .profile-banner-details{display:flex;gap:1.5rem;flex-wrap:wrap}
+    .pb-detail{text-align:center}
+    .pb-detail-value{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:300;color:var(--gold)}
+    .pb-detail-label{font-size:0.55rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-top:0.1rem}
+
+    /* TIMELINE HERO */
+    .timeline-hero{background:linear-gradient(135deg,var(--navy) 0%,#2A3F6A 100%);border-radius:1.2rem;padding:2.5rem;margin-bottom:1.2rem;position:relative;overflow:hidden}
+    .timeline-hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(184,151,90,0.15),transparent 60%)}
+    .timeline-hero-inner{position:relative}
+    .timeline-label{font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:0.5rem}
+    .timeline-years{font-family:'Cormorant Garamond',serif;font-size:4rem;font-weight:300;color:#fff;line-height:1;margin-bottom:0.3rem}
+    .timeline-years span{font-size:1.8rem;color:var(--gold)}
+    .timeline-sub{font-size:0.82rem;color:rgba(255,255,255,0.6);margin-bottom:2rem;line-height:1.6;font-style:italic}
+    .timeline-milestones{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+    .milestone{background:rgba(255,255,255,0.07);border-radius:0.7rem;padding:1rem}
+    .milestone-date{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:0.4rem}
+    .milestone-text{font-size:0.78rem;color:rgba(255,255,255,0.85);line-height:1.5}
+
+    /* SCORE GRID */
+    .score-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.2rem}
+    .score-card{background:#fff;border:1px solid var(--border);border-radius:1rem;padding:1.4rem;box-shadow:var(--shadow)}
+    .score-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem}
+    .score-title{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:400;color:var(--navy)}
+    .score-tag{font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;padding:0.25rem 0.6rem;border-radius:2rem;font-weight:500}
+    .tag-good{background:rgba(122,158,135,0.12);color:#4A8A6A}
+    .tag-fair{background:rgba(184,151,90,0.12);color:#9A7030}
+    .tag-poor{background:rgba(192,97,74,0.1);color:var(--red)}
+    .score-ring-wrap{display:flex;align-items:center;gap:1.2rem}
+    .score-ring{width:64px;height:64px;border-radius:50%;border:3px solid currentColor;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .score-ring-num{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;line-height:1}
+    .score-desc{font-size:0.72rem;color:var(--muted);line-height:1.65}
+
+    /* DEPOSIT PROGRESS */
+    .deposit-track{margin-bottom:1.5rem}
+    .deposit-track-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.7rem}
+    .deposit-track-label{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.2em}
+    .deposit-track-value{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:300;color:var(--navy)}
+    .deposit-bar-wrap{height:10px;background:var(--sand);border-radius:5px;overflow:hidden;margin-bottom:0.5rem}
+    .deposit-bar{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--sage),var(--gold));transition:width 1.2s ease}
+    .deposit-pct{font-size:0.68rem;color:var(--muted)}
+
+    /* ACTION PLAN */
+    .action-plan{display:flex;flex-direction:column;gap:0}
+    .action-month{display:flex;gap:1.2rem;padding:1.2rem 0;border-bottom:1px solid var(--border)}
+    .action-month:last-child{border-bottom:none}
+    .action-month-label{font-family:'Cormorant Garamond',serif;font-size:0.9rem;font-weight:300;color:var(--gold);width:72px;flex-shrink:0;padding-top:0.1rem}
+    .action-month-items{display:flex;flex-direction:column;gap:0.5rem;flex:1}
+    .action-item{display:flex;align-items:flex-start;gap:0.6rem;font-size:0.78rem;color:var(--navy);line-height:1.6}
+    .action-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:0.45rem}
+
+    /* AREA MATCH */
+    .area-match-grid{display:flex;flex-direction:column;gap:0.7rem}
+    .area-match-item{display:flex;align-items:center;gap:1rem;padding:0.9rem 1.1rem;border-radius:0.7rem;border:1px solid var(--border);background:var(--warm);cursor:pointer;transition:border-color 0.2s,background 0.2s}
+    .area-match-item:hover{background:#fff;border-color:var(--gold)}
+    .area-match-rank{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;color:var(--sand);width:24px;flex-shrink:0}
+    .area-match-info{flex:1}
+    .area-match-name{font-size:0.82rem;font-weight:500;color:var(--navy);margin-bottom:0.1rem}
+    .area-match-detail{font-size:0.68rem;color:var(--muted)}
+    .area-match-status{font-size:0.62rem;font-weight:500;padding:0.25rem 0.7rem;border-radius:2rem;letter-spacing:0.1em;text-transform:uppercase}
+    .status-now{background:rgba(122,158,135,0.12);color:#4A8A6A}
+    .status-soon{background:rgba(184,151,90,0.12);color:#9A7030}
+    .status-later{background:rgba(192,97,74,0.08);color:var(--red)}
+
+    /* AI INSIGHT */
+    .ai-insight{background:var(--navy);border-radius:1rem;padding:1.8rem 2rem;margin-bottom:1.2rem}
+    .ai-insight-label{font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:0.8rem;display:flex;align-items:center;gap:0.5rem}
+    .ai-insight-text{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;color:rgba(255,255,255,0.9);line-height:1.85}
+
+    /* LOADING */
+    .loading-card{background:#fff;border:1px solid var(--border);border-radius:1.2rem;padding:3.5rem 2rem;text-align:center;box-shadow:var(--shadow);display:none}
+    .loading-card.visible{display:block}
+    .loading-icon{font-size:2.2rem;margin-bottom:1rem;animation:float 2s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    .loading-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:300;color:var(--navy);margin-bottom:0.4rem;font-style:italic}
+    .loading-sub{font-size:0.72rem;color:var(--muted);line-height:1.7;max-width:380px;margin:0 auto}
+    .loading-bar{width:140px;height:2px;background:var(--sand);border-radius:2px;margin:1.8rem auto 0;overflow:hidden}
+    .loading-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--sage));animation:loadBar 1.8s ease-in-out infinite;border-radius:2px}
+    @keyframes loadBar{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+
+    /* ERROR */
+    .error-card{display:none;background:rgba(192,97,74,0.05);border:1px solid rgba(192,97,74,0.2);border-radius:0.8rem;padding:1rem 1.3rem;margin-bottom:1.2rem;font-size:0.78rem;color:var(--red);line-height:1.65}
+    .error-card.visible{display:block}
+
+    .recalc-row{display:flex;justify-content:flex-end;margin-bottom:1.5rem}
+    .ghost-btn{background:transparent;border:1px solid var(--border);border-radius:0.5rem;padding:0.5rem 1.2rem;font-family:'DM Sans',sans-serif;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all 0.25s}
+    .ghost-btn:hover{border-color:var(--navy);color:var(--navy)}
+
+    .disclaimer{margin-top:2.5rem;padding:1rem 1.3rem;background:var(--warm);border-radius:0.8rem;border:1px solid var(--border);font-size:0.63rem;color:var(--muted);line-height:1.7}
+    .disclaimer strong{color:var(--navy);font-weight:500}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+    @media(max-width:768px){
+      nav{padding:1.1rem 1.2rem}
+      .nav-links{display:none}
+      main{padding:2.5rem 1.2rem 5rem}
+      .field-grid{grid-template-columns:1fr}
+      .field.full{grid-column:auto}
+      .score-grid{grid-template-columns:1fr}
+      .timeline-milestones{grid-template-columns:1fr}
+      .profile-banner{flex-direction:column;align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <a href="saint-monte.html" class="nav-logo">Saint-Monté</a>
+    <div class="nav-links">
+      <a href="translator.html" class="nav-link">My Advisor</a>
+      <a href="area.html" class="nav-link">Area Intelligence</a>
+      <a href="wealth.html" class="nav-link active">Wealth Pathway</a>
+    </div>
+  </div>
+  <div class="nav-right">
+    <span class="nav-user-name" id="nav-user-name"></span>
+    <span class="nav-tag">Wealth Pathway</span>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <div class="page-eyebrow"><span class="eyebrow-dot"></span>Wealth Pathway</div>
+    <h1 class="page-title">Your road to<br><em>ownership.</em></h1>
+    <p class="page-sub">This is not a generic guide. I look at your income, your savings, and your target — and I tell you exactly how long it will take and what to do each month to get there.</p>
+  </div>
+
+  <!-- SETUP SCREEN -->
+  <div class="setup-screen" id="setup-screen">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-eyebrow">Your Numbers</div>
+        <div class="card-title">Tell me where you are starting from</div>
+        <div class="card-sub">This takes sixty seconds. The more accurate your numbers, the more accurate your pathway.</div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label class="field-label">Monthly take-home income</label>
+          <input type="text" class="field-input" id="f-income" placeholder="e.g. £2,400"/>
+          <span class="field-hint">After tax and deductions</span>
+        </div>
+        <div class="field">
+          <label class="field-label">Monthly savings (what you put aside)</label>
+          <input type="text" class="field-input" id="f-savings" placeholder="e.g. £400"/>
+        </div>
+        <div class="field">
+          <label class="field-label">Deposit already saved</label>
+          <input type="text" class="field-input" id="f-deposit" placeholder="e.g. £5,000"/>
+        </div>
+        <div class="field">
+          <label class="field-label">Target deposit amount</label>
+          <input type="text" class="field-input" id="f-target" placeholder="e.g. £25,000"/>
+          <span class="field-hint">Typically 5–10% of property price</span>
+        </div>
+        <div class="field full">
+          <label class="field-label">Target area to buy in</label>
+          <input type="text" class="field-input" id="f-area" placeholder="e.g. East London, Manchester, Bristol"/>
+        </div>
+        <div class="field full">
+          <label class="field-label">Your current situation</label>
+          <div class="option-grid">
+            <button class="option-btn" data-sit="renting" onclick="selectSituation('renting')">Currently renting</button>
+            <button class="option-btn" data-sit="saving" onclick="selectSituation('saving')">Living at home, saving</button>
+            <button class="option-btn" data-sit="buying" onclick="selectSituation('buying')">Ready to buy soon</button>
+            <button class="option-btn" data-sit="owner" onclick="selectSituation('owner')">Already an owner</button>
+          </div>
+        </div>
+        <div class="field full">
+          <label class="field-label">Any debts? (optional)</label>
+          <input type="text" class="field-input" id="f-debts" placeholder="e.g. £3,000 student overdraft, £1,200 credit card"/>
+          <span class="field-hint">This affects your mortgage readiness score</span>
+        </div>
+      </div>
+      <div class="setup-error" id="setup-error"></div>
+      <div class="setup-actions">
+        <button class="primary-btn" id="generate-btn" onclick="generatePathway()">
+          <span class="btn-spinner" id="gen-spinner"></span>
+          <span id="gen-text">Build My Pathway</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-card" id="loading-card">
+    <div class="loading-icon">🏠</div>
+    <div class="loading-title">Building your pathway...</div>
+    <div class="loading-sub">I am calculating your timeline, scoring your mortgage readiness, building your action plan, and matching you to areas you can afford.</div>
+    <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+  </div>
+
+  <div class="error-card" id="error-card"></div>
+
+  <!-- RESULTS SCREEN -->
+  <div class="results-screen" id="results-screen">
+
+    <div class="recalc-row">
+      <button class="ghost-btn" onclick="showSetup()">Update my numbers</button>
+    </div>
+
+    <!-- PROFILE BANNER -->
+    <div class="profile-banner" id="result-profile-banner">
+      <div class="profile-banner-name" id="result-name">—</div>
+      <div class="profile-banner-details">
+        <div class="pb-detail"><div class="pb-detail-value" id="result-income">—</div><div class="pb-detail-label">Monthly income</div></div>
+        <div class="pb-detail"><div class="pb-detail-value" id="result-saving">—</div><div class="pb-detail-label">Saving per month</div></div>
+        <div class="pb-detail"><div class="pb-detail-value" id="result-deposit-current">—</div><div class="pb-detail-label">Saved so far</div></div>
+        <div class="pb-detail"><div class="pb-detail-value" id="result-target">—</div><div class="pb-detail-label">Target deposit</div></div>
+      </div>
+    </div>
+
+    <!-- TIMELINE HERO -->
+    <div class="timeline-hero" id="timeline-hero">
+      <div class="timeline-hero-bg"></div>
+      <div class="timeline-hero-inner">
+        <div class="timeline-label">Time to your deposit goal</div>
+        <div class="timeline-years" id="timeline-years">—</div>
+        <div class="timeline-sub" id="timeline-sub">—</div>
+        <div class="timeline-milestones" id="timeline-milestones"></div>
+      </div>
+    </div>
+
+    <!-- DEPOSIT PROGRESS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-eyebrow">Deposit Progress</div>
+        <div class="card-title" id="deposit-card-title">On your way</div>
+      </div>
+      <div class="deposit-track" id="deposit-track"></div>
+      <div class="intel-text" id="deposit-narrative" style="font-size:0.8rem;color:var(--muted);line-height:1.75"></div>
+    </div>
+
+    <!-- SCORES -->
+    <div class="score-grid" id="score-grid"></div>
+
+    <!-- AI INSIGHT -->
+    <div class="ai-insight" id="ai-insight">
+      <div class="ai-insight-label">🧠 Saint-Monté's assessment</div>
+      <div class="ai-insight-text" id="ai-insight-text">—</div>
+    </div>
+
+    <!-- ACTION PLAN -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-eyebrow">Your Action Plan</div>
+        <div class="card-title">What to do, month by month</div>
+        <div class="card-sub">These are not generic tips. These are the specific moves for your exact situation.</div>
+      </div>
+      <div class="action-plan" id="action-plan"></div>
+    </div>
+
+    <!-- AREA MATCH -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-eyebrow">Area Affordability Match</div>
+        <div class="card-title">Where you can realistically buy</div>
+        <div class="card-sub">Based on your income, savings rate, and timeline.</div>
+      </div>
+      <div class="area-match-grid" id="area-match-grid"></div>
+    </div>
+
+    <div class="disclaimer"><strong>On accuracy.</strong> Timeline and readiness scores are estimates based on the figures you have provided. They do not account for interest rate changes, life events, or shifts in the property market. Treat this as a personal planning tool, not financial advice. Always consult a qualified mortgage advisor before applying.</div>
+  </div>
+</main>
+
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyCDkT95fSa2hSstFJ9QvEaY_QSv3SuG-Gs",
+  authDomain:"saint-monte-52d77.firebaseapp.com",
+  projectId:"saint-monte-52d77",
+  storageBucket:"saint-monte-52d77.firebasestorage.app",
+  messagingSenderId:"844707151186",
+  appId:"1:844707151186:web:0ff8e52f69775af9ca4e8b"
+});
+const auth=firebase.auth();
+const db=firebase.firestore();
+let currentUser=null,userProfile=null,selectedSituation='',formData={};
+
+auth.onAuthStateChanged(async user=>{
+  if(user){
+    currentUser=user;
+    const snap=await db.collection('users').doc(user.uid).get();
+    if(snap.exists&&snap.data().profile){
+      userProfile=snap.data().profile;
+      prefillFromProfile();
+    }
+    const name=(userProfile&&userProfile.name)||user.displayName||'';
+    document.getElementById('nav-user-name').textContent=name?name+' ·':'';
+  }
+});
+
+function prefillFromProfile(){
+  if(!userProfile)return;
+  if(userProfile.income)document.getElementById('f-income').value=userProfile.income;
+  if(userProfile.deposit)document.getElementById('f-deposit').value=userProfile.deposit;
+  if(userProfile.area)document.getElementById('f-area').value=userProfile.area;
+  if(userProfile.situation){selectSituation(userProfile.situation);}
+}
+
+function selectSituation(val){
+  selectedSituation=val;
+  document.querySelectorAll('[data-sit]').forEach(b=>b.classList.toggle('selected',b.dataset.sit===val));
+}
+
+function showSetup(){
+  document.getElementById('setup-screen').style.display='block';
+  document.getElementById('results-screen').style.display='none';
+  document.getElementById('error-card').classList.remove('visible');
+}
+
+function getSystemPrompt(){
+  return "You are Saint-Monté, a personal UK property wealth advisor. A client has shared their financial situation. You must return ONLY valid JSON with no markdown or preamble:\n{\n  \"years_to_goal\": 3,\n  \"months_extra\": 4,\n  \"timeline_headline\": \"3 years, 4 months\",\n  \"timeline_sub\": \"One honest sentence about what this timeline means for them personally.\",\n  \"milestones\": [\n    {\"date\": \"Month 6\", \"text\": \"Milestone text\"},\n    {\"date\": \"Year 1\", \"text\": \"Milestone text\"},\n    {\"date\": \"Year 2\", \"text\": \"Milestone text\"}\n  ],\n  \"deposit_pct\": 22,\n  \"deposit_narrative\": \"2 sentences on their deposit progress — honest, specific to their numbers.\",\n  \"deposit_card_title\": \"Short title e.g. Good start\",\n  \"mortgage_readiness_score\": 58,\n  \"mortgage_readiness_tag\": \"Fair\",\n  \"mortgage_readiness_desc\": \"2 sentences on what would improve their mortgage readiness.\",\n  \"savings_discipline_score\": 72,\n  \"savings_discipline_tag\": \"Good\",\n  \"savings_discipline_desc\": \"One sentence on their savings rate relative to income.\",\n  \"assessment\": \"3-4 sentences of personal, direct assessment. Address them by name if known. Be honest — if the timeline is long, say so with encouragement. If they can accelerate it, say how.\",\n  \"action_plan\": [\n    {\"month\": \"Now\", \"items\": [\"Specific action 1\", \"Specific action 2\"]},\n    {\"month\": \"Month 1–3\", \"items\": [\"Specific action\"]},\n    {\"month\": \"Month 3–6\", \"items\": [\"Specific action\"]},\n    {\"month\": \"Month 6–12\", \"items\": [\"Specific action\"]},\n    {\"month\": \"Year 1–2\", \"items\": [\"Specific action\"]},\n    {\"month\": \"Final push\", \"items\": [\"Specific action\"]}\n  ],\n  \"area_matches\": [\n    {\"name\": \"Area name\", \"detail\": \"Avg price and why it fits\", \"status\": \"now\"},\n    {\"name\": \"Area name\", \"detail\": \"Avg price and timeline\", \"status\": \"soon\"},\n    {\"name\": \"Area name\", \"detail\": \"Avg price and timeline\", \"status\": \"soon\"},\n    {\"name\": \"Area name\", \"detail\": \"Avg price and longer timeline\", \"status\": \"later\"}\n  ]\n}\n\nstatus values: 'now' = affordable within their current timeline, 'soon' = affordable within 1-2 years of their goal, 'later' = needs longer or higher income. All advice must be specific to UK property. All areas must be real UK locations relevant to their target area. Be direct, personal, and honest.";
+}
+
+async function generatePathway(){
+  const income=document.getElementById('f-income').value.trim();
+  const savings=document.getElementById('f-savings').value.trim();
+  const deposit=document.getElementById('f-deposit').value.trim();
+  const target=document.getElementById('f-target').value.trim();
+  const area=document.getElementById('f-area').value.trim();
+  const debts=document.getElementById('f-debts').value.trim();
+  if(!income||!savings||!target){document.getElementById('setup-error').textContent='Please fill in your income, monthly savings, and target deposit.';return;}
+  document.getElementById('setup-error').textContent='';
+  formData={income,savings,deposit,target,area,debts,situation:selectedSituation};
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('loading-card').classList.add('visible');
+  document.getElementById('error-card').classList.remove('visible');
+  const name=userProfile&&userProfile.name?userProfile.name:'';
+  const prompt=`Build a complete wealth pathway for this client:\n\nName: ${name||'Not provided'}\nMonthly take-home income: ${income}\nMonthly savings: ${savings}\nDeposit already saved: ${deposit||'£0'}\nTarget deposit: ${target}\nTarget area: ${area||'Not specified'}\nCurrent situation: ${selectedSituation||'Not specified'}\nDebts: ${debts||'None stated'}\n\nCalculate the exact timeline to reach their deposit goal. Build a personalised action plan. Match them to real UK areas they can realistically afford on this timeline. Be direct and specific.`;
+  try{
+    const res=await fetch('https://saintmonte.oliccerv.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:2000,system:getSystemPrompt(),messages:[{role:'user',content:prompt}]})});
+    if(!res.ok)throw new Error('API error '+res.status);
+    const data=await res.json();
+    const raw=data.content&&data.content[0]?data.content[0].text||'':'';
+    const result=extractJSON(raw);
+    document.getElementById('loading-card').classList.remove('visible');
+    renderResults(result,{name,income,savings,deposit,target});
+    if(currentUser)await savePathway(result);
+  }catch(e){
+    document.getElementById('loading-card').classList.remove('visible');
+    document.getElementById('error-card').textContent='Something went wrong. Please try again. ('+e.message+')';
+    document.getElementById('error-card').classList.add('visible');
+    document.getElementById('setup-screen').style.display='block';
+    console.error(e);
+  }
+}
+
+async function savePathway(result){
+  const entry={date:new Date().toISOString(),timeline:result.timeline_headline||'',mortgage_score:result.mortgage_readiness_score||0,savings_score:result.savings_discipline_score||0,...formData};
+  await db.collection('users').doc(currentUser.uid).set({pathway:entry},{merge:true});
+}
+
+function renderResults(r,meta){
+  const {name,income,savings,deposit,target}=meta;
+  // Profile banner
+  document.getElementById('result-name').textContent=name||'Your Pathway';
+  document.getElementById('result-income').textContent=income||'—';
+  document.getElementById('result-saving').textContent=savings||'—';
+  document.getElementById('result-deposit-current').textContent=deposit||'£0';
+  document.getElementById('result-target').textContent=target||'—';
+  // Timeline
+  const yrs=r.years_to_goal||0,mos=r.months_extra||0;
+  let timeStr='';
+  if(yrs>0)timeStr=`${yrs}<span> yr${yrs!==1?'s':''}</span>`;
+  if(mos>0)timeStr+=(yrs>0?' ':'')+(mos<10?'0':'')+`${mos}<span> mo</span>`;
+  if(!yrs&&!mos)timeStr=r.timeline_headline||'—';
+  document.getElementById('timeline-years').innerHTML=timeStr||r.timeline_headline||'—';
+  document.getElementById('timeline-sub').textContent=r.timeline_sub||'';
+  document.getElementById('timeline-milestones').innerHTML=(r.milestones||[]).slice(0,3).map(m=>`<div class="milestone"><div class="milestone-date">${m.date||''}</div><div class="milestone-text">${m.text||''}</div></div>`).join('');
+  // Deposit
+  const pct=Math.min(100,Math.max(0,r.deposit_pct||0));
+  document.getElementById('deposit-card-title').textContent=r.deposit_card_title||'Progress';
+  document.getElementById('deposit-track').innerHTML=`<div class="deposit-track-header"><span class="deposit-track-label">Progress to goal</span><span class="deposit-track-value">${pct}% saved</span></div><div class="deposit-bar-wrap"><div class="deposit-bar" style="width:${pct}%"></div></div><div class="deposit-pct">${deposit||'£0'} of ${target||'target'}</div>`;
+  document.getElementById('deposit-narrative').textContent=r.deposit_narrative||'';
+  // Scores
+  const tagClass=t=>t==='Good'||t==='Strong'?'tag-good':t==='Fair'||t==='Moderate'?'tag-fair':'tag-poor';
+  const scoreColor=s=>s>=70?'#4A8A6A':s>=45?'#9A7030':'#A04030';
+  document.getElementById('score-grid').innerHTML=`
+    <div class="score-card">
+      <div class="score-header"><div class="score-title">Mortgage Readiness</div><span class="score-tag ${tagClass(r.mortgage_readiness_tag||'')}">${r.mortgage_readiness_tag||''}</span></div>
+      <div class="score-ring-wrap"><div class="score-ring" style="color:${scoreColor(r.mortgage_readiness_score||50)}"><span class="score-ring-num">${r.mortgage_readiness_score||'—'}</span></div><div class="score-desc">${r.mortgage_readiness_desc||''}</div></div>
+    </div>
+    <div class="score-card">
+      <div class="score-header"><div class="score-title">Savings Discipline</div><span class="score-tag ${tagClass(r.savings_discipline_tag||'')}">${r.savings_discipline_tag||''}</span></div>
+      <div class="score-ring-wrap"><div class="score-ring" style="color:${scoreColor(r.savings_discipline_score||50)}"><span class="score-ring-num">${r.savings_discipline_score||'—'}</span></div><div class="score-desc">${r.savings_discipline_desc||''}</div></div>
+    </div>`;
+  // Assessment
+  document.getElementById('ai-insight-text').textContent=r.assessment||'';
+  // Action plan
+  document.getElementById('action-plan').innerHTML=(r.action_plan||[]).map(m=>`<div class="action-month"><div class="action-month-label">${m.month||''}</div><div class="action-month-items">${(m.items||[]).map(i=>`<div class="action-item"><span class="action-dot"></span>${i}</div>`).join('')}</div></div>`).join('');
+  // Area matches
+  const statusLabel={now:'Affordable now',soon:'Affordable soon',later:'Longer timeline'};
+  const statusClass={now:'status-now',soon:'status-soon',later:'status-later'};
+  document.getElementById('area-match-grid').innerHTML=(r.area_matches||[]).map((a,i)=>`<div class="area-match-item"><div class="area-match-rank">${i+1}</div><div class="area-match-info"><div class="area-match-name">${a.name||''}</div><div class="area-match-detail">${a.detail||''}</div></div><span class="area-match-status ${statusClass[a.status]||'status-later'}">${statusLabel[a.status]||'Later'}</span></div>`).join('');
+  document.getElementById('results-screen').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function extractJSON(raw){
+  let s=raw.replace(/```json|```/g,'').trim();
+  const start=s.indexOf('{'),end=s.lastIndexOf('}');
+  if(start===-1||end===-1)throw new Error('No JSON found.');
+  s=s.slice(start,end+1).replace(/,\s*([}\]])/g,'$1');
+  try{return JSON.parse(s);}catch(e){throw new Error('Could not parse response.');}
+}
+</script>
+</body>
+</html>
