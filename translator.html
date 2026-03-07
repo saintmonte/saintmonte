@@ -1018,7 +1018,7 @@ async function handleTranslate(){
   setLoading(true);
   documentContext=msgData.context;lastDocName=msgData.name;
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1600,system:buildSingleSystem(),messages:msgData.messages})});
+    const res=await fetch('https://saintmonte.oliccerv.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1600,system:buildSingleSystem(),messages:msgData.messages})});
     const data=await res.json();
     const result=normalise(extractJSON(readContent(data)));
     lastResult=result;chatHistory=[];
@@ -1079,7 +1079,7 @@ async function generateEmail(result){
   const flagSummary=redAmber.map((f,i)=>`${i+1}. ${f.text}`).join('\n');
   const name=userProfile&&userProfile.name?userProfile.name:'[Your Name]';
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,messages:[{role:'user',content:`Write a professional, polite and firm negotiation email from ${name} to their landlord or lender addressing these concerns:\n${flagSummary}\n\nUse [Landlord/Agent Name] as placeholder for the recipient. Keep it under 250 words. Formal English. Direct but respectful.`}]})});
+    const res=await fetch('https://saintmonte.oliccerv.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,messages:[{role:'user',content:`Write a professional, polite and firm negotiation email from ${name} to their landlord or lender addressing these concerns:\n${flagSummary}\n\nUse [Landlord/Agent Name] as placeholder for the recipient. Keep it under 250 words. Formal English. Direct but respectful.`}]})});
     const eData=await res.json();
     emailText=readContent(eData).trim();
     document.getElementById('email-body').innerHTML=`<div class="email-body-wrap" style="padding:1.5rem 2rem"><div class="email-text">${emailText}</div></div>`;
@@ -1108,7 +1108,7 @@ async function sendFollowup(){
   chatHistory.push({role:'user',content:q});
   const sys=`You are Saint-Monté, a personal property advisor. You know this client:${buildProfileContext()}\n\nYou have already read their document. Answer their follow-up question clearly and personally in plain English. Be concise and warm. The document content:\n---\n${documentContext}\n---`;
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,system:sys,messages:chatHistory})});
+    const res=await fetch('https://saintmonte.oliccerv.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,system:sys,messages:chatHistory})});
     const fData=await res.json();const reply=readContent(fData).trim();
     chatHistory.push({role:'assistant',content:reply});typing.remove();addChatMsg('bot',reply);
   }catch(e){typing.remove();addChatMsg('bot','Something went wrong. Please try again.');}
@@ -1223,14 +1223,14 @@ async function handleCompare(){
   const sys=COMPARE_SYSTEM_BASE+(profileCtx?`\n${profileCtx}`:'');
   try{
     const[resA,resB]=await Promise.all([
-      fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,system:sys,messages:msgA.messages})}),
-      fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,system:sys,messages:msgB.messages})})
+      fetch('https://saintmonte.oliccerv.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,system:sys,messages:msgA.messages})}),
+      fetch('https://saintmonte.oliccerv.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,system:sys,messages:msgB.messages})})
     ]);
     const dataA=await resA.json(),dataB=await resB.json();
     const rA=normalise(extractJSON(readContent(dataA)));
     const rB=normalise(extractJSON(readContent(dataB)));
     const name=userProfile&&userProfile.name?userProfile.name:'you';
-    const verdictRes=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:`Document A (risk:${rA.risk_score}, fairness:${rA.fairness_score}): ${rA.summary}\nDocument B (risk:${rB.risk_score}, fairness:${rB.fairness_score}): ${rB.summary}\n\nYou are Saint-Monté speaking directly to ${name}. Give a 3-4 sentence personal verdict on which document is better for them and why. Be direct and warm. Start with which document is preferable.`}]})});
+    const verdictRes=await fetch('https://saintmonte.oliccerv.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:`Document A (risk:${rA.risk_score}, fairness:${rA.fairness_score}): ${rA.summary}\nDocument B (risk:${rB.risk_score}, fairness:${rB.fairness_score}): ${rB.summary}\n\nYou are Saint-Monté speaking directly to ${name}. Give a 3-4 sentence personal verdict on which document is better for them and why. Be direct and warm. Start with which document is preferable.`}]})});
     const vData=await verdictRes.json();
     const verdict=readContent(vData).trim();
     compareResultA=rA;compareResultB=rB;compareVerdict=verdict;
